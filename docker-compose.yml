@@ -1,21 +1,51 @@
-# PostgreSQL 17 + pgvector for local development.
-#   docker compose up -d
-# Not verified on the author's machine (Docker unavailable there) - see README "Without Docker".
+# One command for everything:   docker compose up --build   ->  http://localhost:3000
+# Put your keys in a root .env file (see .env.example). No keys? set AI_PROVIDER=fake to try the UI offline.
 services:
   db:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: virallens
-    ports:
-      - "5433:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d virallens"]
-      interval: 5s
+      interval: 3s
       timeout: 3s
-      retries: 10
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      MIGRATE_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/virallens
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/virallens   # overridden below for the app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-app_user_local_dev}
+      WEB_ORIGIN: http://localhost:3000
+      STORAGE_LOCAL_DIR: /data/storage
+      AI_PROVIDER: ${AI_PROVIDER:-live}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+    # prisma migrate needs the owner URL; the app itself must run as app_user:
+    command:
+      - sh
+      - -c
+      - >
+        DATABASE_URL="$$MIGRATE_DATABASE_URL" npx prisma migrate deploy &&
+        npx tsx scripts/bootstrap-db.ts &&
+        DATABASE_URL="postgresql://app_user:$$APP_DB_PASSWORD@db:5432/virallens" npx tsx src/main.ts
+    ports: ["4000:4000"]
+    volumes: [files:/data/storage]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "http://api:4000" } }
+    depends_on: [api]
+    ports: ["3000:3000"]
+
 volumes:
   pgdata:
+  files:
