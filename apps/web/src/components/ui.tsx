@@ -15,9 +15,10 @@ export function Button({
     <button
       {...props}
       disabled={disabled || loading}
+      data-loading={loading ? "true" : undefined}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98]",
+        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "btn-shine bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-md active:scale-[0.98]",
         variant === "secondary" && "border border-neutral-300 bg-surface text-neutral-800 shadow-sm hover:bg-neutral-50",
         variant === "danger" && "bg-red-600 text-white hover:bg-red-700",
         variant === "ghost" && "text-neutral-600 hover:bg-neutral-100",

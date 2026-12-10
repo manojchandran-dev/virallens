@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginBody, registerBody } from "@virallens/contracts";
-import { Layers, Lock, Quote } from "lucide-react";
+import { FileText, Layers, Lock, Quote, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -23,33 +23,70 @@ const FEATURES = [
   { icon: Layers, text: "Upload a newer version and old content never leaks into answers." },
 ];
 
-function Shell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode }) {
+function ChatDemo() {
+  return (
+    <div className="auth-float relative w-full max-w-md rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-xl" aria-hidden>
+      <div className="mb-3 flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-rose-300/80" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300/80" />
+        <span className="ml-2 text-[11px] font-medium text-indigo-100/80">Quarterly-Report.pdf</span>
+      </div>
+      <div className="demo-q ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-white/90 px-3.5 py-2 text-sm text-indigo-950">Which region had the highest Q1 revenue?</div>
+      <div className="demo-think mt-2 flex items-center gap-2 text-xs text-indigo-100">
+        <Sparkles className="h-3.5 w-3.5" /> Searching your documents
+        <span className="flex gap-1"><i className="think-dot h-1 w-1 rounded-full bg-white" /><i className="think-dot h-1 w-1 rounded-full bg-white [animation-delay:0.15s]" /><i className="think-dot h-1 w-1 rounded-full bg-white [animation-delay:0.3s]" /></span>
+      </div>
+      <div className="demo-a mt-2 flex gap-2.5">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-300 to-indigo-400 text-indigo-950"><Sparkles className="h-3.5 w-3.5" /></span>
+        <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-white/15 px-3.5 py-2.5 text-sm text-white ring-1 ring-white/20">
+          <p className="demo-type whitespace-nowrap">Americas, with <b>31.0M USD</b> <span className="rounded bg-white/25 px-1.5 text-xs">1</span></p>
+          <div className="demo-src mt-2.5 flex items-center gap-2 rounded-lg bg-black/20 px-2.5 py-1.5 text-[11px] text-indigo-100">
+            <FileText className="h-3.5 w-3.5 shrink-0" /> <span className="truncate font-medium">Quarterly-Report</span><span className="ml-auto shrink-0 opacity-80">v1 · p.2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Shell({ title, subtitle, children, footer, busy }: { title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode; busy?: boolean }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-950 p-12 text-white lg:flex">
-        <span className="inline-flex items-center gap-2.5 text-lg font-semibold">
+        <div className="auth-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="auth-orb-a pointer-events-none absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl" aria-hidden />
+        <div className="auth-orb-b pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
+        <span className="relative inline-flex items-center gap-2.5 text-lg font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={36} height={36} className="rounded-full ring-2 ring-white/40" /> ViralLens
         </span>
-        <div className="max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">Ask your documents anything. Trust every answer.</h2>
-          <ul className="mt-8 space-y-4 text-sm text-indigo-100">
+        <div className="relative stagger space-y-8">
+          <h2 className="max-w-md text-4xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
+          <ChatDemo />
+          <ul className="max-w-md space-y-3 text-sm text-indigo-100">
             {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{text}</li>
+              <li key={text} className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-200" aria-hidden />{text}</li>
             ))}
           </ul>
         </div>
-        <p className="text-xs text-indigo-200">If it isn't in your documents, it says so, instead of guessing.</p>
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden />
+        <p className="relative text-xs text-indigo-200">If it isn't in your documents, it says so, instead of guessing.</p>
       </aside>
-      <div className="relative flex items-center justify-center px-4 py-10">
+      <div className="relative flex items-center justify-center overflow-hidden px-4 py-10">
+        <div className="auth-orb-a pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-brand-500/15 blur-3xl" aria-hidden />
+        <div className="auth-orb-b pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden />
         <ThemeToggle className="absolute right-4 top-4" />
-        <div className="animate-fade-up w-full max-w-sm">
-          <div className="mb-8 lg:hidden"><Logo /></div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mb-6 mt-1 text-sm text-neutral-500">{subtitle}</p>
-          {children}
-          <p className="mt-6 text-center text-sm text-neutral-500">{footer}</p>
+        <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-neutral-200 bg-surface/80 p-8 shadow-xl backdrop-blur-xl">
+          <div className={"absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-brand-100 transition-opacity " + (busy ? "opacity-100" : "opacity-0")} aria-hidden>
+            <div className="auth-progress h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 to-cyan-400" />
+          </div>
+          <div className="stagger">
+            <div className="mb-6 lg:hidden"><Logo /></div>
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+              <p className="mb-6 mt-1 text-sm text-neutral-500">{subtitle}</p>
+            </div>
+            <div>{children}</div>
+            <p className="mt-6 text-center text-sm text-neutral-500">{footer}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -82,11 +119,11 @@ export function LoginForm() {
   );
 
   return (
-    <Shell title="Welcome back" subtitle="Sign in to your documents." footer={<>No account? <Link className="font-medium text-brand-700 hover:underline" href="/register">Create one</Link></>}>
+    <Shell title="Welcome back" busy={isSubmitting} subtitle="Sign in to your documents." footer={<>No account? <Link className="font-medium text-brand-700 hover:underline" href="/register">Create one</Link></>}>
       <form className="space-y-4" noValidate onSubmit={onSubmit}>
         <Field label="Email" type="email" autoComplete="email" placeholder="you@company.com" error={errors.email?.message} {...register("email")} />
         <Field label="Password" type="password" autoComplete="current-password" placeholder="Your password" error={errors.password?.message} {...register("password")} />
-        <Button type="submit" loading={isSubmitting} className="w-full py-2.5">Sign in</Button>
+        <Button type="submit" loading={isSubmitting} className="w-full py-2.5">{isSubmitting ? "Signing in…" : "Sign in"}</Button>
       </form>
     </Shell>
   );
@@ -115,12 +152,12 @@ export function RegisterForm() {
   );
 
   return (
-    <Shell title="Create your account" subtitle="Your documents stay private to you." footer={<>Already registered? <Link className="font-medium text-brand-700 hover:underline" href="/login">Sign in</Link></>}>
+    <Shell title="Create your account" busy={isSubmitting} subtitle="Your documents stay private to you." footer={<>Already registered? <Link className="font-medium text-brand-700 hover:underline" href="/login">Sign in</Link></>}>
       <form className="space-y-4" noValidate onSubmit={onSubmit}>
         <Field label="Full name" autoComplete="name" placeholder="Your name" error={errors.name?.message} {...register("name")} />
         <Field label="Email" type="email" autoComplete="email" placeholder="you@company.com" error={errors.email?.message} {...register("email")} />
         <Field label="Password" type="password" autoComplete="new-password" placeholder="At least 10 characters" hint="Use 10 or more characters. A passphrase works well." error={errors.password?.message} {...register("password")} />
-        <Button type="submit" loading={isSubmitting} className="w-full py-2.5">Create account</Button>
+        <Button type="submit" loading={isSubmitting} className="w-full py-2.5">{isSubmitting ? "Creating account…" : "Create account"}</Button>
       </form>
     </Shell>
   );

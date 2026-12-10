@@ -49,6 +49,46 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-fade-up { animation: fade-up 0.25s ease-out both; }
 
+/* ---- Auth page motion ---- */
+@keyframes drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(60px,40px,0) scale(1.15); } }
+@keyframes drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.1); } 50% { transform: translate3d(-70px,-30px,0) scale(0.95); } }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dot { 0%,80%,100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes sheen { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Looping chat demo (14s): question -> thinking dots -> answer + source, then fades and restarts. */
+@keyframes demo-q { 0% { opacity: 0; transform: translateY(10px); } 4%,92% { opacity: 1; transform: none; } 98%,100% { opacity: 0; } }
+@keyframes demo-think { 0%,12% { opacity: 0; max-height: 0; } 16%,30% { opacity: 1; max-height: 40px; } 34%,100% { opacity: 0; max-height: 0; } }
+@keyframes demo-a { 0%,34% { opacity: 0; transform: translateY(10px); } 40%,92% { opacity: 1; transform: none; } 98%,100% { opacity: 0; } }
+@keyframes demo-src { 0%,52% { opacity: 0; transform: translateY(8px) scale(0.97); } 58%,92% { opacity: 1; transform: none; } 98%,100% { opacity: 0; } }
+@keyframes demo-type { 0%,36% { clip-path: inset(0 100% 0 0); } 50%,100% { clip-path: inset(0 0 0 0); } }
+
+.auth-orb-a { animation: drift-a 16s ease-in-out infinite; }
+.auth-orb-b { animation: drift-b 20s ease-in-out infinite; }
+.auth-float { animation: float-y 6s ease-in-out infinite; }
+.auth-grid { background-image: linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%); }
+.gradient-text { background: linear-gradient(90deg, #fff, #c7d2fe, #a5f3fc, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s linear infinite; }
+.stagger > * { animation: pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.05s; } .stagger > *:nth-child(2) { animation-delay: 0.12s; }
+.stagger > *:nth-child(3) { animation-delay: 0.19s; } .stagger > *:nth-child(4) { animation-delay: 0.26s; }
+.stagger > *:nth-child(5) { animation-delay: 0.33s; }
+.demo-q { animation: demo-q 14s ease-out infinite; }
+.demo-think { overflow: hidden; animation: demo-think 14s ease-out infinite; }
+.demo-a { animation: demo-a 14s ease-out infinite; }
+.demo-type { animation: demo-type 14s steps(40, end) infinite; }
+.demo-src { animation: demo-src 14s ease-out infinite; }
+.think-dot { animation: dot 1s ease-in-out infinite; }
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%); transform: translateX(-100%); }
+.btn-shine:hover::after, .btn-shine[data-loading="true"]::after { animation: shimmer 1.1s ease-in-out infinite; }
+.auth-progress { animation: progress 1.2s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .demo-q, .demo-think, .demo-a, .demo-type, .demo-src { animation: none !important; }
+  .demo-think { display: none; }
 }
