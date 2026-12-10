@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/lib/providers";
 import "./globals.css";
+
+const brandFont = Sora({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-brand", display: "swap" });
 
 export const metadata: Metadata = { title: "ViralLens – Chat with your documents", description: "Ask questions about your PDFs and get cited answers." };
 
@@ -10,7 +13,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={brandFont.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

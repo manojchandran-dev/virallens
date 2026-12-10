@@ -57,9 +57,9 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
         <div className="spin-slow pointer-events-none absolute -bottom-24 -right-24 h-[320px] w-[320px] rounded-full border border-white/15 [animation-direction:reverse]" aria-hidden />
         <div className="auth-orb-a pointer-events-none absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl" aria-hidden />
         <div className="auth-orb-b pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
-        <span className="relative mx-auto inline-flex items-center gap-2.5 text-lg font-semibold">
+        <span className="relative mx-auto inline-flex items-center gap-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={36} height={36} className="rounded-full ring-2 ring-white/40" /> ViralLens
+          <img src="/logo.png" alt="" width={52} height={52} className="rounded-full ring-2 ring-white/50 shadow-lg shadow-indigo-900/40" /> <span className="brand-wordmark brand-wordmark-lg">ViralLens</span>
         </span>
         <div className="relative stagger mx-auto w-full max-w-lg space-y-8">
           <h2 className="text-center text-4xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
@@ -83,9 +83,9 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
           <div className="auth-orb-a pointer-events-none absolute -left-16 top-4 h-56 w-56 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden />
           <div className="auth-orb-b pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full bg-fuchsia-500/30 blur-3xl" aria-hidden />
           <div className="relative mx-auto max-w-sm stagger space-y-5">
-            <span className="inline-flex items-center gap-2.5 text-lg font-semibold">
+            <span className="inline-flex items-center gap-3.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.png" alt="" width={36} height={36} className="rounded-full ring-2 ring-white/40" /> ViralLens
+              <img src="/logo.png" alt="" width={52} height={52} className="rounded-full ring-2 ring-white/50 shadow-lg shadow-indigo-900/40" /> <span className="brand-wordmark brand-wordmark-lg">ViralLens</span>
             </span>
             <h2 className="text-2xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
             <p className="flex items-center gap-2 text-sm text-indigo-100"><Quote className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden />Every answer cites its document, version and page.</p>
