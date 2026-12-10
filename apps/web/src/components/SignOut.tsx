@@ -29,6 +29,7 @@ export function useSignOut(): { ask: () => void; dialog: ReactNode } {
       title="Sign out?"
       description="Are you sure you want to sign out of ViralLens on this device?"
       confirmLabel="Sign out"
+      busyLabel="Signing out…"
       busy={logout.isPending}
       onConfirm={confirm}
       onCancel={() => setOpen(false)}

@@ -42,7 +42,7 @@ function NewChat() {
             ))}
           </ul>
           <Button className="mt-5" disabled={selected.length === 0} loading={create.isPending} onClick={() => create.mutate(selected, { onSuccess: (c) => router.push(`/chat/${c.id}`) })}>
-            Start chat with {selected.length || "…"} document{selected.length === 1 ? "" : "s"}
+            {selected.length ? `Start chat with ${selected.length} document${selected.length === 1 ? "" : "s"}` : "Select a document to start"}
           </Button>
           {create.isError && <p role="alert" className="mt-2 text-sm text-red-600">{errorMessage(create.error)}</p>}
         </fieldset>

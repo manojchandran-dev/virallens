@@ -1,11 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, MessageSquare, MessageSquarePlus, Search, Trash2, X } from "lucide-react";
+import { MessageSquare, MessageSquarePlus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import type { ConversationDto } from "@virallens/contracts";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { useConversations, useDeleteConversation } from "@/features/hooks";
@@ -23,26 +24,18 @@ function groupOf(iso: string): (typeof GROUPS)[number] {
 }
 
 function Item({ c, active, onDelete }: { c: ConversationDto; active: boolean; onDelete: () => void }) {
-  const [confirming, setConfirming] = useState(false);
   return (
     <li className="group relative">
       <Link
         href={`/chat/${c.id}`}
         aria-current={active ? "page" : undefined}
         title={c.title}
-        className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 pr-16 text-sm transition-colors", active ? "bg-neutral-200/70 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-100")}
+        className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 pr-10 text-sm transition-colors", active ? "bg-neutral-200/70 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-100")}
       >
         <span className="truncate">{c.title}</span>
       </Link>
-      <div className={clsx("absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5", !confirming && "opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100")}>
-        {confirming ? (
-          <>
-            <button aria-label="Confirm delete" onClick={onDelete} className="rounded p-1.5 text-red-600 hover:bg-red-50"><Check className="h-4 w-4" /></button>
-            <button aria-label="Cancel" onClick={() => setConfirming(false)} className="rounded p-1.5 text-neutral-500 hover:bg-neutral-200"><X className="h-4 w-4" /></button>
-          </>
-        ) : (
-          <button aria-label={`Delete conversation ${c.title}`} onClick={() => setConfirming(true)} className="rounded p-1.5 text-neutral-400 hover:bg-neutral-200 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
-        )}
+      <div className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <button aria-label={`Delete conversation ${c.title}`} onClick={onDelete} className="rounded p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
       </div>
     </li>
   );
@@ -56,6 +49,7 @@ export default function ChatLayout({ children }: { children: ReactNode }) {
   const list = useConversations();
   const del = useDeleteConversation();
   const [query, setQuery] = useState("");
+  const [pending, setPending] = useState<ConversationDto | null>(null);
 
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,10 +60,11 @@ export default function ChatLayout({ children }: { children: ReactNode }) {
   const remove = (c: ConversationDto) =>
     del.mutate(c.id, {
       onSuccess: () => {
+        setPending(null);
         toast.success("Conversation deleted");
         if (c.id === activeId) router.replace("/chat");
       },
-      onError: (e) => toast.error(errorMessage(e)),
+      onError: (e) => { setPending(null); toast.error(errorMessage(e)); },
     });
 
   return (
@@ -99,13 +94,24 @@ export default function ChatLayout({ children }: { children: ReactNode }) {
             grouped.map((g) => (
               <div key={g.label} className="mb-3">
                 <h3 className="px-3 pb-1 pt-2 text-xs font-semibold text-neutral-500">{g.label}</h3>
-                <ul className="space-y-0.5">{g.items.map((c) => <Item key={c.id} c={c} active={c.id === activeId} onDelete={() => remove(c)} />)}</ul>
+                <ul className="space-y-0.5">{g.items.map((c) => <Item key={c.id} c={c} active={c.id === activeId} onDelete={() => setPending(c)} />)}</ul>
               </div>
             ))
           )}
         </div>
       </section>
       <div className="min-h-0 min-w-0 flex-1">{children}</div>
+      <ConfirmDialog
+        open={pending !== null}
+        title="Delete this chat?"
+        description={pending ? `"${pending.title.length > 40 ? pending.title.slice(0, 40).trimEnd() + "…" : pending.title}" and all of its messages will be permanently deleted. This can't be undone.` : ""}
+        confirmLabel="Delete chat"
+        busyLabel="Deleting…"
+        destructive
+        busy={del.isPending}
+        onConfirm={() => pending && remove(pending)}
+        onCancel={() => setPending(null)}
+      />
     </div>
   );
 }

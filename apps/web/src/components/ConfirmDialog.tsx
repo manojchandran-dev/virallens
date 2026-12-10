@@ -5,12 +5,14 @@ import { Button } from "@/components/ui";
 
 /** Small accessible confirmation modal (Esc / backdrop click cancels, focus starts on Cancel). */
 export function ConfirmDialog({
-  open, title, description, confirmLabel, busy, onConfirm, onCancel,
+  open, title, description, confirmLabel, busyLabel = "Working…", destructive, busy, onConfirm, onCancel,
 }: {
   open: boolean;
   title: string;
   description: string;
   confirmLabel: string;
+  busyLabel?: string;
+  destructive?: boolean;
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -33,7 +35,7 @@ export function ConfirmDialog({
         <p id="confirm-desc" className="mt-1.5 text-sm text-neutral-600">{description}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button ref={cancelRef} type="button" onClick={onCancel} className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium hover:bg-neutral-100">Cancel</button>
-          <Button onClick={onConfirm} disabled={busy}>{busy ? "Signing out…" : confirmLabel}</Button>
+          <Button variant={destructive ? "danger" : "primary"} onClick={onConfirm} loading={busy}>{busy ? busyLabel : confirmLabel}</Button>
         </div>
       </div>
     </div>
