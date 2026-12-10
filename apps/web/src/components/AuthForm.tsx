@@ -24,7 +24,7 @@ const FEATURES = [
 
 function ChatDemo() {
   return (
-    <div className="auth-float relative w-full max-w-md rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-xl" aria-hidden>
+    <div className="auth-float relative mx-auto w-full rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-xl" aria-hidden>
       <div className="mb-3 flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-full bg-rose-300/80" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300/80" />
         <span className="ml-2 text-[11px] font-medium text-indigo-100/80">Quarterly-Report.pdf</span>
@@ -57,20 +57,20 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
         <div className="spin-slow pointer-events-none absolute -bottom-24 -right-24 h-[320px] w-[320px] rounded-full border border-white/15 [animation-direction:reverse]" aria-hidden />
         <div className="auth-orb-a pointer-events-none absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl" aria-hidden />
         <div className="auth-orb-b pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
-        <span className="relative inline-flex items-center gap-2.5 text-lg font-semibold">
+        <span className="relative mx-auto inline-flex items-center gap-2.5 text-lg font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={36} height={36} className="rounded-full ring-2 ring-white/40" /> ViralLens
         </span>
-        <div className="relative stagger space-y-8">
-          <h2 className="max-w-md text-4xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
+        <div className="relative stagger mx-auto w-full max-w-lg space-y-8">
+          <h2 className="text-center text-4xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
           <ChatDemo />
-          <ul className="max-w-md space-y-3 text-sm text-indigo-100">
+          <ul className="mx-auto w-fit max-w-full space-y-3 text-sm text-indigo-100">
             {FEATURES.map(({ icon: Icon, text }) => (
               <li key={text} className="flex gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-200" aria-hidden />{text}</li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-indigo-200">If it isn't in your documents, it says so, instead of guessing.</p>
+        <p className="relative text-center text-xs text-indigo-200">If it isn't in your documents, it says so, instead of guessing.</p>
       </aside>
       <div className="relative flex flex-col items-center overflow-hidden lg:justify-center lg:px-4 lg:py-10">
         <header className="relative w-full overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-950 px-6 pb-24 pt-10 text-white lg:hidden">
