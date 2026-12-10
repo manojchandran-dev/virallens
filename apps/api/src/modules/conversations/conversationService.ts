@@ -164,7 +164,12 @@ export class ConversationService {
           citations: answer.citations as unknown as Prisma.InputJsonValue,
         },
       });
-      await tx.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });
+      // Like ChatGPT/Claude: the first question becomes the conversation title.
+      const firstTurn = ctx.history.length === 0;
+      await tx.conversation.update({
+        where: { id: conversationId },
+        data: { updatedAt: new Date(), ...(firstTurn ? { title: question.replace(/\s+/g, " ").slice(0, 60) } : {}) },
+      });
       return { userMessage: toMessageDto(user), assistantMessage: toMessageDto(assistant, answer.answerable) };
     });
   }

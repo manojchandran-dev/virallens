@@ -9,3 +9,4 @@ storage/
 coverage
 .neon
 .playwright-mcp
+*.tsbuildinfo

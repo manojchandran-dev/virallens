@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 
 export function Button({
   variant = "primary",
@@ -30,31 +30,42 @@ export function Button({
   );
 }
 
-export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }>(
-  function Field({ label, error, id, className, ...props }, ref) {
+export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }>(
+  function Field({ label, error, hint, id, className, type, ...props }, ref) {
     const inputId = id ?? props.name;
+    const isPassword = type === "password";
+    const [shown, setShown] = useState(false);
     return (
       <div>
-        <label htmlFor={inputId} className="mb-1 block text-sm font-medium text-neutral-700">
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-neutral-700">
           {label}
         </label>
-        <input
-          ref={ref}
-          id={inputId}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${inputId}-err` : undefined}
-          className={clsx(
-            "w-full rounded-lg border bg-surface px-3 py-2 text-sm shadow-sm placeholder:text-neutral-400",
-            error ? "border-red-400" : "border-neutral-300",
-            className,
+        <div className="relative">
+          <input
+            ref={ref}
+            id={inputId}
+            type={isPassword && shown ? "text" : type}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${inputId}-err` : hint ? `${inputId}-hint` : undefined}
+            className={clsx(
+              "w-full rounded-lg border bg-surface px-3 py-2.5 text-sm shadow-sm transition-colors placeholder:text-neutral-400 focus:border-brand-500",
+              isPassword && "pr-10",
+              error ? "border-red-500" : "border-neutral-300",
+              className,
+            )}
+            {...props}
+          />
+          {isPassword && (
+            <button type="button" onClick={() => setShown((v) => !v)} aria-label={shown ? "Hide password" : "Show password"} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-neutral-400 hover:text-neutral-700">
+              {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           )}
-          {...props}
-        />
-        {error && (
-          <p id={`${inputId}-err`} role="alert" className="mt-1 text-xs text-red-600">
-            {error}
-          </p>
-        )}
+        </div>
+        {error ? (
+          <p id={`${inputId}-err`} role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600"><AlertCircle className="h-3 w-3 shrink-0" aria-hidden />{error}</p>
+        ) : hint ? (
+          <p id={`${inputId}-hint`} className="mt-1 text-xs text-neutral-500">{hint}</p>
+        ) : null}
       </div>
     );
   },

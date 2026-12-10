@@ -1,49 +1,109 @@
 "use client";
 
 import clsx from "clsx";
-import { MessageSquarePlus, Trash2 } from "lucide-react";
+import { Check, MessageSquare, MessageSquarePlus, Search, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import type { ConversationDto } from "@virallens/contracts";
+import { useToast } from "@/components/Toast";
 import { ErrorState, Skeleton } from "@/components/ui";
 import { useConversations, useDeleteConversation } from "@/features/hooks";
 import { errorMessage } from "@/lib/api";
 
-/** Conversation history sidebar shared by /chat and /chat/[id]. */
+const GROUPS = ["Today", "Yesterday", "Previous 7 days", "Older"] as const;
+
+function groupOf(iso: string): (typeof GROUPS)[number] {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const days = Math.floor((start.getTime() - new Date(iso).getTime()) / 86_400_000) + 1; // 0 or less => today
+  if (new Date(iso) >= start) return "Today";
+  if (days <= 1) return "Yesterday";
+  if (days <= 7) return "Previous 7 days";
+  return "Older";
+}
+
+function Item({ c, active, onDelete }: { c: ConversationDto; active: boolean; onDelete: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <li className="group relative">
+      <Link
+        href={`/chat/${c.id}`}
+        aria-current={active ? "page" : undefined}
+        title={c.title}
+        className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 pr-16 text-sm transition-colors", active ? "bg-neutral-200/70 font-medium text-neutral-900" : "text-neutral-700 hover:bg-neutral-100")}
+      >
+        <span className="truncate">{c.title}</span>
+      </Link>
+      <div className={clsx("absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5", !confirming && "opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100")}>
+        {confirming ? (
+          <>
+            <button aria-label="Confirm delete" onClick={onDelete} className="rounded p-1.5 text-red-600 hover:bg-red-50"><Check className="h-4 w-4" /></button>
+            <button aria-label="Cancel" onClick={() => setConfirming(false)} className="rounded p-1.5 text-neutral-500 hover:bg-neutral-200"><X className="h-4 w-4" /></button>
+          </>
+        ) : (
+          <button aria-label={`Delete conversation ${c.title}`} onClick={() => setConfirming(true)} className="rounded p-1.5 text-neutral-400 hover:bg-neutral-200 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Conversation history panel shared by /chat and /chat/[id]. */
 export default function ChatLayout({ children }: { children: ReactNode }) {
   const { id: activeId } = useParams<{ id?: string }>();
   const router = useRouter();
+  const toast = useToast();
   const list = useConversations();
   const del = useDeleteConversation();
+  const [query, setQuery] = useState("");
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const items = (list.data?.data ?? []).filter((c) => !q || c.title.toLowerCase().includes(q));
+    return GROUPS.map((g) => ({ label: g, items: items.filter((c) => groupOf(c.updatedAt) === g) })).filter((g) => g.items.length > 0);
+  }, [list.data, query]);
+
+  const remove = (c: ConversationDto) =>
+    del.mutate(c.id, {
+      onSuccess: () => {
+        toast.success("Conversation deleted");
+        if (c.id === activeId) router.replace("/chat");
+      },
+      onError: (e) => toast.error(errorMessage(e)),
+    });
 
   return (
-    <div className="flex h-[calc(100vh-0px)] flex-col md:flex-row">
-      <section aria-label="Conversation history" className="max-h-48 shrink-0 overflow-y-auto border-b border-neutral-200 bg-surface md:max-h-none md:w-72 md:border-b-0 md:border-r">
-        <div className="p-3">
-          <Link href="/chat" className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700">
-            <MessageSquarePlus className="h-4 w-4" aria-hidden /> New chat
+    <div className="flex h-screen flex-col md:flex-row">
+      <section aria-label="Conversation history" className="flex max-h-56 shrink-0 flex-col border-b border-neutral-200 bg-surface md:max-h-none md:w-72 md:border-b-0 md:border-r">
+        <div className="space-y-2 p-3">
+          <Link href="/chat" className="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium transition-colors hover:bg-neutral-100">
+            <MessageSquarePlus className="h-4 w-4 text-brand-700" aria-hidden /> New chat
           </Link>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search chats" placeholder="Search chats" className="w-full rounded-lg bg-neutral-100 py-2 pl-8 pr-3 text-sm placeholder:text-neutral-400 focus:bg-surface focus:ring-1 focus:ring-brand-500" />
+          </div>
         </div>
-        {list.isPending ? (
-          <div className="space-y-2 p-3"><Skeleton className="h-9" /><Skeleton className="h-9" /></div>
-        ) : list.isError ? (
-          <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
-        ) : list.data.data.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-neutral-500">No conversations yet.</p>
-        ) : (
-          <ul className="px-2 pb-3">
-            {list.data.data.map((c) => (
-              <li key={c.id} className="group relative">
-                <Link href={`/chat/${c.id}`} aria-current={c.id === activeId ? "page" : undefined} className={clsx("block truncate rounded-lg px-3 py-2 pr-9 text-sm", c.id === activeId ? "bg-brand-50 font-medium text-brand-700" : "text-neutral-700 hover:bg-neutral-100")}>
-                  {c.title}
-                </Link>
-                <button aria-label={`Delete conversation ${c.title}`} onClick={() => del.mutate(c.id, { onSuccess: () => c.id === activeId && router.replace("/chat") })} className="absolute right-1.5 top-1.5 rounded p-1 text-neutral-400 opacity-0 hover:text-red-600 focus:opacity-100 group-hover:opacity-100">
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+          {list.isPending ? (
+            <div className="space-y-2 p-1">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-9" />)}</div>
+          ) : list.isError ? (
+            <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
+          ) : grouped.length === 0 ? (
+            <div className="flex flex-col items-center px-4 py-10 text-center text-sm text-neutral-500">
+              <MessageSquare className="mb-2 h-6 w-6 text-neutral-400" aria-hidden />
+              {query ? "No chats match your search." : "Your conversations will appear here."}
+            </div>
+          ) : (
+            grouped.map((g) => (
+              <div key={g.label} className="mb-3">
+                <h3 className="px-3 pb-1 pt-2 text-xs font-semibold text-neutral-500">{g.label}</h3>
+                <ul className="space-y-0.5">{g.items.map((c) => <Item key={c.id} c={c} active={c.id === activeId} onDelete={() => remove(c)} />)}</ul>
+              </div>
+            ))
+          )}
+        </div>
       </section>
       <div className="min-h-0 min-w-0 flex-1">{children}</div>
     </div>
