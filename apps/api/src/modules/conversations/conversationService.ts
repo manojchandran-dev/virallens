@@ -133,7 +133,7 @@ export class ConversationService {
 
     const queryEmbedding = await this.embedder.embedQuery(question);
     const chunks = await this.db.withTenant(userId, (tx) =>
-      this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK }),
+      this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK, embeddingModel: this.embedder.model }),
     );
 
     let answer: { answerable: boolean; answer: string; citations: CitationDto[] };

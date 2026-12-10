@@ -21,8 +21,11 @@ const schema = z
     STORAGE_LOCAL_DIR: z.string().default("./storage"),
     MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(25),
 
-    /** "live" calls Voyage + Anthropic; "fake" uses deterministic offline stand-ins (never in production). */
-    AI_PROVIDER: z.enum(["live", "fake"]).default("live"),
+    /** "live" = Voyage + Anthropic; "gemini" = Google Gemini (free tier available); "fake" uses deterministic offline stand-ins (never in production). */
+    AI_PROVIDER: z.enum(["live", "gemini", "fake"]).default("live"),
+    GEMINI_API_KEY: z.string().optional(),
+    GEMINI_CHAT_MODEL: z.string().default("gemini-3.5-flash-lite"),
+    GEMINI_EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default("claude-sonnet-5-5"),
     ANTHROPIC_MAX_TOKENS: z.coerce.number().int().default(1500),
@@ -42,6 +45,9 @@ const schema = z
     if (env.AI_PROVIDER === "live") {
       if (!env.ANTHROPIC_API_KEY) ctx.addIssue({ code: "custom", path: ["ANTHROPIC_API_KEY"], message: "required when AI_PROVIDER=live" });
       if (!env.VOYAGE_API_KEY) ctx.addIssue({ code: "custom", path: ["VOYAGE_API_KEY"], message: "required when AI_PROVIDER=live" });
+    }
+    if (env.AI_PROVIDER === "gemini" && !env.GEMINI_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["GEMINI_API_KEY"], message: "required when AI_PROVIDER=gemini" });
     }
     if (env.AI_PROVIDER === "fake" && env.NODE_ENV === "production") {
       ctx.addIssue({ code: "custom", path: ["AI_PROVIDER"], message: "fake provider is not allowed in production" });

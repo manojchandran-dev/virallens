@@ -21,6 +21,8 @@ export interface RetrievalParams {
   queryText: string;
   queryEmbedding: number[];
   topK: number;
+  /** Only chunks embedded with this model are comparable with the query vector. */
+  embeddingModel: string;
 }
 
 export const toVectorLiteral = (v: number[]): string => `[${v.join(",")}]`;
@@ -70,7 +72,7 @@ export class RetrievalService {
                c."content", c."embedding"
         FROM "DocumentChunk" c
         JOIN "Document" d ON d."id" = c."documentId" AND d."activeVersionId" = c."versionId"
-        JOIN "DocumentVersion" v ON v."id" = c."versionId" AND v."status" = 'READY'
+        JOIN "DocumentVersion" v ON v."id" = c."versionId" AND v."status" = 'READY' AND v."embeddingModel" = ${p.embeddingModel}
         WHERE c."userId" = ${p.userId}::uuid
           AND d."userId" = ${p.userId}::uuid
           AND d."status" = 'READY'

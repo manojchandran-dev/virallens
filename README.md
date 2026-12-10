@@ -6,18 +6,19 @@ Multi-user AI document intelligence: sign up, upload PDFs, ask natural-language 
 > | Area | Status |
 > |---|---|
 > | TypeScript strict typecheck (api, web, contracts) | ✅ passing |
-> | API unit tests (32: chunking, normalisation, PDF extraction, citation mapping, prompt-injection hardening, upload validation, path traversal, env validation, evidence gate) | ✅ passing |
+> | API unit tests (40: chunking, normalisation, PDF extraction, citation mapping, prompt-injection hardening, upload validation, path traversal, env validation, evidence gate) | ✅ passing |
 > | Next.js production build (9 routes), no secrets in client bundle | ✅ passing |
 > | DB integration tests (19: auth, upload/processing, cross-user isolation, raw-SQL RLS, chat, versioning, failed replacement, deletion) | ✅ passing against real PostgreSQL 17 + pgvector 0.8.7 (Neon branch), with fake AI providers |
 > | SQL migrations, RLS, hybrid-retrieval SQL, job queue | ✅ executed on Neon; the first real run found and fixed a `make_interval` type bug and slow per-row chunk inserts |
 > | Manual smoke test through the web proxy (register → upload → READY → cited answer → cross-user 404) | ✅ with `AI_PROVIDER=fake` |
-> | Live Voyage / Claude calls | ⚠️ not exercised yet (no API keys supplied); real answer quality and the similarity threshold are untested |
+> | Live Gemini embeddings + answers | ✅ tested manually: table question answered correctly with page citation, missing info → "not found", prompt-injection text in the PDF ignored (8–12 s/answer on free tier) |
+> | Live Voyage / Claude calls | ⚠️ implemented but not exercised (no paid keys supplied) |
 > | Browser end-to-end (Playwright) | ❌ not implemented; the API-level integration flow covers the same scenario |
 
 ## Quick start (one command)
 
 ```bash
-cp .env.example .env        # add ANTHROPIC_API_KEY and VOYAGE_API_KEY (or set AI_PROVIDER=fake to click through the UI offline)
+cp .env.example .env        # AI_PROVIDER=gemini + free GEMINI_API_KEY (aistudio.google.com), or live + ANTHROPIC/VOYAGE keys, or fake (offline, not real answers)
 docker compose up --build   # Postgres+pgvector, migrations, API, web  ->  http://localhost:3000
 ```
 Sign up, upload a PDF, wait for "Ready", then start a chat. The API container runs migrations as the DB owner, sets the restricted `app_user` password, then serves as `app_user` so Row-Level Security is active. Secrets only come from your local `.env` (git-ignored). The Docker files have **not been run yet** (no Docker on the authoring machine); manual setup is further below.
@@ -47,8 +48,8 @@ Layers per module: `http` (routes) → application services → domain ports →
 | API | Express + TypeScript strict, Zod, pino | Required stack; thin controllers, typed validation, structured logs |
 | DB | PostgreSQL + Prisma + pgvector | One store for relational data, vectors and full-text; RLS for isolation |
 | Retrieval | cosine vector + FTS fused with RRF | Handles semantic and exact-term questions |
-| Embeddings | Voyage `voyage-3.5` (1024-d) | Configurable via env |
-| LLM | Claude via forced tool call (`submit_answer`) | Structured output; no free-form parsing |
+| Embeddings | Voyage `voyage-3.5` or Gemini `gemini-embedding-001`, both 1024-d | Provider chosen by `AI_PROVIDER`; chunks record their embedding model and retrieval only uses chunks from the current model |
+| LLM | Claude via forced tool call, or Gemini (`gemini-3.5-flash-lite`) via JSON schema output | Structured output both ways; Gemini has a free tier so reviewers need no paid key |
 | PDF | `pdfjs-dist` (positioned text → lines, column gaps → pipe tables) | Page-aware; port allows OCR extractor later |
 | Jobs | Postgres queue (`FOR UPDATE SKIP LOCKED`, retries, dedupe key) behind `JobQueue` | No extra infra; swappable for BullMQ |
 | Web | Next.js App Router, Tailwind 4, TanStack Query, React Hook Form + Zod | Required stack |
@@ -132,6 +133,8 @@ argon2id; session tokens random, only SHA-256 stored; HTTP-only + SameSite=Lax (
 - **Browser E2E suite** – API integration tests cover the same journey; time went to isolation and versioning correctness.
 
 ## Known limitations
+- **Switching embedding provider requires re-uploading documents** (vectors from different models are incomparable; retrieval ignores chunks from other models rather than returning garbage).
+- Free-tier Gemini is rate-limited and occasionally overloaded; the generator retries transient failures, but a busy period can still return a "try again" error.
 - **No OCR**: scanned PDFs fail with `NO_EXTRACTABLE_TEXT` (extractor is a port; OCR is the planned extension).
 - Table extraction is heuristic (column gaps), no ruling-line detection; complex/merged tables degrade.
 - Uploads are buffered in memory (≤25 MB) – streaming to disk/S3 would be needed for larger files.
