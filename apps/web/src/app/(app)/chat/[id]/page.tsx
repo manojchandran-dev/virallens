@@ -56,7 +56,10 @@ export default function ChatPage() {
   if (conv.isError) return <ErrorState message={conv.error instanceof ApiError && conv.error.status === 404 ? "Conversation not found." : errorMessage(conv.error)} onRetry={() => void conv.refetch()} />;
 
   const onSubmit = handleSubmit(({ content }) => {
-    send.mutate(content, { onSuccess: () => reset() });
+    if (send.isPending) return;
+    // Clear the box immediately (like ChatGPT); put the text back if sending fails so nothing is lost.
+    reset({ content: "" });
+    send.mutate(content, { onError: () => reset({ content }) });
   });
 
   return (
