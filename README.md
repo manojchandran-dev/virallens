@@ -13,6 +13,14 @@ Multi-user AI document intelligence: sign up, upload PDFs, ask natural-language 
 > | Live Voyage / Claude calls | ⚠️ not exercised (no API keys); covered by fakes in tests |
 > | Browser end-to-end (Playwright) | ❌ not implemented; the API-level integration flow covers the same scenario |
 
+## Quick start (one command)
+
+```bash
+cp .env.example .env        # add ANTHROPIC_API_KEY and VOYAGE_API_KEY (or set AI_PROVIDER=fake to click through the UI offline)
+docker compose up --build   # Postgres+pgvector, migrations, API, web  ->  http://localhost:3000
+```
+Sign up, upload a PDF, wait for "Ready", then start a chat. The API container runs migrations as the DB owner, sets the restricted `app_user` password, then serves as `app_user` so Row-Level Security is active. Secrets only come from your local `.env` (git-ignored). The Docker files have **not been run yet** (no Docker on the authoring machine); manual setup is further below.
+
 ## Architecture
 
 ```mermaid
@@ -114,6 +122,14 @@ npm run test:integration -w @virallens/api
 ## Security decisions
 argon2id; session tokens random, only SHA-256 stored; HTTP-only + SameSite=Lax (+Secure in prod) cookie; Origin check on unsafe methods; Helmet; CORS allow-list; rate limits on auth/chat/upload; Zod on all input; upload checks extension + MIME + `%PDF-` magic + size, server-generated storage keys, path-traversal guard; parameterised SQL only (`$queryRaw` tagged templates); prompt-injection mitigations above; safe error envelope with request id; logs carry ids/codes only; `fake` AI refused in production.
 
+## What I chose not to build (and why)
+- **OCR for scanned PDFs** – needs a heavier pipeline and cost model. Scans fail loudly (`NO_EXTRACTABLE_TEXT`) instead of silently indexing nothing, which would yield confident wrong "not found" answers. The extractor is a port for adding OCR.
+- **Streaming answers** – the answer is validated (citations mapped, downgrade-to-not-found) *before* it is shown; streaming unvalidated text conflicts with "a wrong answer is worse than no answer".
+- **Sharing/teams, non-PDF formats, folders** – out of scope for a private single-user first version.
+- **S3 adapter, BullMQ, per-user quotas** – ports exist; local disk + Postgres queue keep it runnable with one command.
+- **Reranker / query rewriting** – better recall, but more latency and another failure mode; hybrid search plus an evidence gate is the simplest defensible baseline.
+- **Browser E2E suite** – API integration tests cover the same journey; time went to isolation and versioning correctness.
+
 ## Known limitations
 - **No OCR**: scanned PDFs fail with `NO_EXTRACTABLE_TEXT` (extractor is a port; OCR is the planned extension).
 - Table extraction is heuristic (column gaps), no ruling-line detection; complex/merged tables degrade.
@@ -131,6 +147,9 @@ Postgres queue over BullMQ (no Redis, at-least-once, polling latency); sessions 
 
 ## AI-generated mistake and how it was caught
 While generating `LocalFileStorage`, the AI wrote `get(key)` as a non-`async` method returning `readFile(this.resolve(key))`. `resolve()` throws synchronously on an invalid key, so callers using `await`/`.catch` or `expect(...).rejects` would see a synchronous throw instead of a rejected promise – a bug in the very path-traversal guard. A unit test that asserts traversal keys **reject** failed immediately; the fix was making `get` `async`. Lesson: test the failure paths of security controls, not only the happy path. (The same test run also exposed two wrong expectations in the AI's own tests – a similarity threshold and unrealistic PDF word-gap fixture – which were corrected rather than loosening the code.)
+
+## AI setup
+[CLAUDE.md](CLAUDE.md) holds the standing project instructions; [docs/AI_SETUP.md](docs/AI_SETUP.md) lists the main prompts used. The one case where the AI was wrong is documented above.
 
 ## Demo
 See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
