@@ -29,11 +29,11 @@ export function UploadDropzone({ documentId, label }: { documentId?: string; lab
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); submit(e.dataTransfer.files[0]); }}
-        className={clsx("flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors", drag ? "border-brand-500 bg-brand-50" : "border-neutral-300 bg-white")}
+        className={clsx("flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors", drag ? "border-brand-500 bg-brand-50" : "border-neutral-300 bg-surface")}
       >
         <UploadCloud className="mb-2 h-7 w-7 text-neutral-400" aria-hidden />
         <p className="text-sm font-medium">{upload.isPending ? "Uploading…" : (label ?? "Drag a PDF here, or")}</p>
-        <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="mt-1 text-sm font-medium text-brand-600 hover:underline disabled:opacity-50">
+        <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="mt-1 text-sm font-medium text-brand-700 hover:underline disabled:opacity-50">
           browse files
         </button>
         <p className="mt-1 text-xs text-neutral-500">PDF only, up to {MAX_MB} MB</p>

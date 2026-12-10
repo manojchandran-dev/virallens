@@ -33,7 +33,7 @@ function NewChat() {
           <ul className="space-y-2">
             {docs.data.data.map((d) => (
               <li key={d.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm shadow-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-neutral-200 bg-surface px-3 py-2.5 text-sm shadow-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input type="checkbox" checked={selected.includes(d.id)} onChange={() => toggle(d.id)} className="h-4 w-4 accent-brand-600" />
                   <FileText className="h-4 w-4 text-neutral-400" aria-hidden />
                   <span className="truncate">{d.title}</span>

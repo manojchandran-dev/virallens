@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { FileText } from "lucide-react";
+import { ExternalLink, FileText, Sparkles } from "lucide-react";
 import type { CitationDto, MessageDto } from "@virallens/contracts";
 import { fileUrl } from "@/lib/api";
 
@@ -11,14 +11,20 @@ const open = (c: CitationDto) => window.open(fileUrl(c.documentId, c.versionNumb
 function AnswerText({ text, citations }: { text: string; citations: CitationDto[] }) {
   const byId = new Map(citations.map((c) => [c.sourceId, c]));
   return (
-    <p className="whitespace-pre-wrap text-sm leading-relaxed">
+    <p className="whitespace-pre-wrap text-[15px] leading-relaxed">
       {text.split(/(\[S\d+\])/g).map((part, i) => {
         const id = /^\[(S\d+)\]$/.exec(part)?.[1];
         if (!id) return part;
         const c = byId.get(id);
         if (!c) return null;
         return (
-          <button key={i} onClick={() => c.available && open(c)} disabled={!c.available} title={`${c.documentName}, page ${c.page}`} className="mx-0.5 inline-flex -translate-y-0.5 items-center rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-50">
+          <button
+            key={i}
+            onClick={() => c.available && open(c)}
+            disabled={!c.available}
+            title={`${c.documentName}, page ${c.page}`}
+            className="mx-0.5 inline-flex h-4.5 min-w-4.5 -translate-y-0.5 items-center justify-center rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white disabled:opacity-50"
+          >
             {id.slice(1)}
           </button>
         );
@@ -32,29 +38,51 @@ export function CitationCard({ c }: { c: CitationDto }) {
     <button
       onClick={() => open(c)}
       disabled={!c.available}
-      className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left transition-colors hover:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+      className="group w-full rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-left transition-all hover:border-brand-500 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
       aria-label={c.available ? `Open ${c.documentName} at page ${c.page}` : `${c.documentName} was deleted`}
     >
-      <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-800">
-        <span className="rounded bg-brand-50 px-1 text-brand-700">{c.sourceId.slice(1)}</span>
-        <FileText className="h-3.5 w-3.5 text-neutral-400" aria-hidden />
+      <div className="flex items-center gap-1.5 text-xs font-medium">
+        <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-700">{c.sourceId.slice(1)}</span>
+        <FileText className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-hidden />
         <span className="truncate">{c.documentName}</span>
-        <span className="ml-auto shrink-0 text-neutral-500">v{c.versionNumber} · p.{c.page}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1 text-neutral-500">v{c.versionNumber} · p.{c.page}
+          {c.available && <ExternalLink className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />}
+        </span>
       </div>
-      <p className="mt-1 line-clamp-2 text-xs text-neutral-500">{c.available ? c.snippet : "Document deleted"}</p>
+      <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-neutral-500">{c.available ? c.snippet : "Document deleted"}</p>
     </button>
   );
 }
 
+export const AssistantAvatar = () => (
+  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-sm" aria-hidden>
+    <Sparkles className="h-4 w-4" />
+  </span>
+);
+
 export function MessageView({ message }: { message: MessageDto }) {
   const mine = message.role === "USER";
+  if (mine) {
+    return (
+      <div className="animate-fade-up flex justify-end">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-[15px] text-white shadow-sm">
+          <p className="whitespace-pre-wrap">{message.content}</p>
+        </div>
+      </div>
+    );
+  }
+  const notFound = message.answerable === false || message.citations.length === 0;
   return (
-    <div className={clsx("flex", mine ? "justify-end" : "justify-start")}>
-      <div className={clsx("max-w-[85%] rounded-2xl px-4 py-2.5", mine ? "bg-brand-600 text-white" : "border border-neutral-200 bg-white shadow-sm")}>
-        {mine ? <p className="whitespace-pre-wrap text-sm">{message.content}</p> : <AnswerText text={message.content} citations={message.citations} />}
-        {!mine && message.citations.length > 0 && (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Sources">
-            {message.citations.map((c) => <CitationCard key={c.sourceId} c={c} />)}
+    <div className="animate-fade-up flex gap-3">
+      <AssistantAvatar />
+      <div className={clsx("min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border px-4 py-3 shadow-sm", notFound ? "border-amber-600/20 bg-amber-50" : "border-neutral-200 bg-surface")}>
+        <AnswerText text={message.content} citations={message.citations} />
+        {message.citations.length > 0 && (
+          <div className="mt-3 border-t border-neutral-200 pt-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Sources</p>
+            <div className="grid gap-2 sm:grid-cols-2" aria-label="Sources">
+              {message.citations.map((c) => <CitationCard key={c.sourceId} c={c} />)}
+            </div>
           </div>
         )}
       </div>

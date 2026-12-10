@@ -18,9 +18,9 @@ export default function ChatLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-[calc(100vh-0px)] flex-col md:flex-row">
-      <section aria-label="Conversation history" className="max-h-48 shrink-0 overflow-y-auto border-b border-neutral-200 bg-white md:max-h-none md:w-72 md:border-b-0 md:border-r">
+      <section aria-label="Conversation history" className="max-h-48 shrink-0 overflow-y-auto border-b border-neutral-200 bg-surface md:max-h-none md:w-72 md:border-b-0 md:border-r">
         <div className="p-3">
-          <Link href="/chat" className="flex items-center justify-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-50">
+          <Link href="/chat" className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700">
             <MessageSquarePlus className="h-4 w-4" aria-hidden /> New chat
           </Link>
         </div>

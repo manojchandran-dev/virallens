@@ -17,8 +17,8 @@ export function Button({
       disabled={disabled || loading}
       className={clsx(
         "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-        variant === "secondary" && "border border-neutral-300 bg-white text-neutral-800 shadow-sm hover:bg-neutral-50",
+        variant === "primary" && "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98]",
+        variant === "secondary" && "border border-neutral-300 bg-surface text-neutral-800 shadow-sm hover:bg-neutral-50",
         variant === "danger" && "bg-red-600 text-white hover:bg-red-700",
         variant === "ghost" && "text-neutral-600 hover:bg-neutral-100",
         className,
@@ -44,7 +44,7 @@ export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${inputId}-err` : undefined}
           className={clsx(
-            "w-full rounded-lg border bg-white px-3 py-2 text-sm shadow-sm placeholder:text-neutral-400",
+            "w-full rounded-lg border bg-surface px-3 py-2 text-sm shadow-sm placeholder:text-neutral-400",
             error ? "border-red-400" : "border-neutral-300",
             className,
           )}
@@ -61,7 +61,7 @@ export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 );
 
 export const Card = ({ className, children }: { className?: string; children: ReactNode }) => (
-  <div className={clsx("rounded-xl border border-neutral-200 bg-white shadow-sm", className)}>{children}</div>
+  <div className={clsx("rounded-xl border border-neutral-200 bg-surface shadow-sm", className)}>{children}</div>
 );
 
 const STATUS_STYLES: Record<string, string> = {
@@ -113,7 +113,7 @@ export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: ()
 export const PageHeader = ({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) => (
   <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {description && <p className="mt-1 text-sm text-neutral-500">{description}</p>}
     </div>
     {actions}

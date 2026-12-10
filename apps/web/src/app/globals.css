@@ -1,18 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
+  /* Semantic surface: cards, inputs, sidebars. (page background is neutral-50) */
+  --color-surface: #ffffff;
 }
 
-body {
-  @apply bg-neutral-50 text-neutral-900 antialiased;
+/* Dark theme: re-map the neutral scale and the few tinted colours we use.
+   Every component already uses these tokens, so the whole app follows. */
+.dark {
+  color-scheme: dark;
+  --color-surface: #171a21;
+  --color-neutral-50: #0d0f14;
+  --color-neutral-100: #1b1f27;
+  --color-neutral-200: #272c36;
+  --color-neutral-300: #373d49;
+  --color-neutral-400: #7c8596;
+  --color-neutral-500: #9aa3b2;
+  --color-neutral-600: #b4bccb;
+  --color-neutral-700: #ced4df;
+  --color-neutral-800: #e3e7ee;
+  --color-neutral-900: #f1f3f7;
+  --color-brand-50: #1d2147;
+  --color-brand-100: #2a2f66;
+  --color-brand-500: #818cf8;
+  --color-brand-700: #a5b4fc;
+  --color-emerald-50: #0f2b22;
+  --color-emerald-700: #6ee7b7;
+  --color-amber-50: #2e2410;
+  --color-amber-700: #fcd34d;
+  --color-sky-50: #0c2436;
+  --color-sky-700: #7dd3fc;
+  --color-red-50: #2f1618;
+  --color-red-200: #6b2a2f;
+  --color-red-600: #ef4444;
+  --color-red-700: #fca5a5;
 }
 
-:focus-visible {
-  @apply outline-2 outline-offset-2 outline-brand-600;
+html { scroll-behavior: smooth; }
+body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors duration-200; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+::selection { background: color-mix(in oklab, var(--color-brand-500) 30%, transparent); }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up 0.25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
