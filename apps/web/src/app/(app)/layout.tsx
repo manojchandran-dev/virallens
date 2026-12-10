@@ -7,9 +7,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { useToast } from "@/components/Toast";
+import { useSignOut } from "@/components/SignOut";
 import { Spinner } from "@/components/ui";
-import { useLogout, useMe } from "@/features/hooks";
+import { useMe } from "@/features/hooks";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -22,11 +22,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const me = useMe();
-  const logout = useLogout();
-  const toast = useToast();
+  const { ask: signOut, dialog: signOutDialog } = useSignOut();
   // On chat pages the main nav shrinks to an icon rail so the conversation list gets the room (like ChatGPT / Claude).
   const compact = pathname.startsWith("/chat");
-  const signOut = () => logout.mutate(undefined, { onSuccess: () => { toast.success("You have been signed out."); router.replace("/login"); } });
 
   useEffect(() => {
     if (me.isError) router.replace("/login");
@@ -79,6 +77,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main className="min-w-0 flex-1">{children}</main>
+      {signOutDialog}
     </div>
   );
 }

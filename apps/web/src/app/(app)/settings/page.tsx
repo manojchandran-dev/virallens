@@ -2,21 +2,20 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changePasswordBody } from "@virallens/contracts";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { useSignOut } from "@/components/SignOut";
 import { Button, Card, Field, PageHeader } from "@/components/ui";
-import { useChangePassword, useLogout, useMe } from "@/features/hooks";
+import { useChangePassword, useMe } from "@/features/hooks";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 
 type Values = z.input<typeof changePasswordBody>;
 
 export default function SettingsPage() {
-  const router = useRouter();
   const me = useMe();
   const change = useChangePassword();
-  const logout = useLogout();
+  const { ask: signOut, dialog: signOutDialog } = useSignOut();
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(changePasswordBody) });
 
   return (
@@ -42,7 +41,8 @@ export default function SettingsPage() {
           <Button type="submit" loading={change.isPending}>Update password</Button>
         </form>
       </Card>
-      <Button variant="secondary" onClick={() => logout.mutate(undefined, { onSuccess: () => router.replace("/login") })}>Sign out</Button>
+      <Button variant="secondary" onClick={signOut}>Sign out</Button>
+      {signOutDialog}
     </div>
   );
 }
