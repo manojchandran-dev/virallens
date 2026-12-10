@@ -1,0 +1,21 @@
+# PostgreSQL 17 + pgvector for local development.
+#   docker compose up -d
+# Not verified on the author's machine (Docker unavailable there) - see README "Without Docker".
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: virallens
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d virallens"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata:
