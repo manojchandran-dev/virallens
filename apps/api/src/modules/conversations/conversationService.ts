@@ -122,9 +122,14 @@ export class ConversationService {
         take: this.cfg.historyTurns * 2,
         select: { role: true, content: true },
       });
-      return { documentIds: conv.documents.map((d) => d.documentId), history: history.reverse() };
+      // Only documents that are still READY (not deleting/failed) may be searched.
+      const available = await tx.document.findMany({
+        where: { id: { in: conv.documents.map((d) => d.documentId) }, userId, status: "READY", activeVersionId: { not: null } },
+        select: { id: true },
+      });
+      return { documentIds: available.map((d) => d.id), history: history.reverse() };
     });
-    if (ctx.documentIds.length === 0) throw Errors.conflict("NO_DOCUMENTS", "All documents of this conversation were deleted");
+    if (ctx.documentIds.length === 0) throw Errors.conflict("NO_DOCUMENTS", "None of this conversation's documents are available (deleted or not ready)");
 
     const queryEmbedding = await this.embedder.embedQuery(question);
     const chunks = await this.db.withTenant(userId, (tx) =>

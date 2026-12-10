@@ -1,5 +1,3 @@
-import { readdir } from "node:fs/promises";
-import path from "node:path";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createHarness, dbConfigured, registerUser, type Harness } from "../helpers/harness.js";
@@ -240,9 +238,9 @@ d("API integration (real PostgreSQL + pgvector, fake AI providers)", () => {
       const { agent } = await registerUser(h.app);
       const id = await upload(agent, "gone.pdf", "Ephemeral confidential sentence about pelicans.");
       const r = await ask(agent, [id], "What is said about pelicans?");
-      const root = (h.container.env.STORAGE_LOCAL_DIR);
-      const filesBefore = await readdir(path.join(root, "users"), { recursive: true });
-      expect(filesBefore.some((f) => String(f).endsWith(".pdf"))).toBe(true);
+      const keys = (await h.admin.documentVersion.findMany({ where: { documentId: id } })).map((v) => v.storageKey);
+      expect(keys).toHaveLength(1);
+      await expect(h.container.storage.get(keys[0]!)).resolves.toBeInstanceOf(Buffer);
 
       expect((await agent.delete(`/api/v1/documents/${id}`)).status).toBe(202);
       // hidden immediately, before the purge job runs
@@ -254,8 +252,7 @@ d("API integration (real PostgreSQL + pgvector, fake AI providers)", () => {
       expect(await h.admin.document.count()).toBe(0);
       expect(await h.admin.documentVersion.count()).toBe(0);
       expect(await h.admin.documentChunk.count()).toBe(0);
-      const filesAfter = (await readdir(path.join(root, "users"), { recursive: true })).filter((f) => String(f).endsWith(".pdf"));
-      expect(filesAfter).toHaveLength(0);
+      await expect(h.container.storage.get(keys[0]!)).rejects.toBeTruthy(); // original file is gone
 
       const conv = (await agent.get(`/api/v1/conversations/${r.conversationId}`)).body.data;
       const cit = conv.messages.find((m: { role: string }) => m.role === "ASSISTANT").citations[0];

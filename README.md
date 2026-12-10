@@ -8,9 +8,10 @@ Multi-user AI document intelligence: sign up, upload PDFs, ask natural-language 
 > | TypeScript strict typecheck (api, web, contracts) | ✅ passing |
 > | API unit tests (32: chunking, normalisation, PDF extraction, citation mapping, prompt-injection hardening, upload validation, path traversal, env validation, evidence gate) | ✅ passing |
 > | Next.js production build (9 routes), no secrets in client bundle | ✅ passing |
-> | DB integration tests (19: auth, upload/processing, cross-user isolation, RLS, chat, versioning, failed replacement, deletion) | ⚠️ **written, not yet run** – need PostgreSQL + pgvector, which was not available in the authoring environment |
-> | SQL migrations, RLS policies, hybrid-retrieval SQL, job queue SQL | ⚠️ **not yet executed against a database** – expect small fixes on first run |
-> | Live Voyage / Claude calls | ⚠️ not exercised (no API keys); covered by fakes in tests |
+> | DB integration tests (19: auth, upload/processing, cross-user isolation, raw-SQL RLS, chat, versioning, failed replacement, deletion) | ✅ passing against real PostgreSQL 17 + pgvector 0.8.7 (Neon branch), with fake AI providers |
+> | SQL migrations, RLS, hybrid-retrieval SQL, job queue | ✅ executed on Neon; the first real run found and fixed a `make_interval` type bug and slow per-row chunk inserts |
+> | Manual smoke test through the web proxy (register → upload → READY → cited answer → cross-user 404) | ✅ with `AI_PROVIDER=fake` |
+> | Live Voyage / Claude calls | ⚠️ not exercised yet (no API keys supplied); real answer quality and the similarity threshold are untested |
 > | Browser end-to-end (Playwright) | ❌ not implemented; the API-level integration flow covers the same scenario |
 
 ## Quick start (one command)

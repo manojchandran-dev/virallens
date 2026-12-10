@@ -7,3 +7,4 @@ storage/
 *.log
 .pgdata
 coverage
+.neon

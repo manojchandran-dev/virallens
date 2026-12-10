@@ -47,7 +47,7 @@ export class PostgresJobQueue implements JobQueue {
       WHERE "id" = (
         SELECT "id" FROM "Job"
         WHERE ("status" = 'PENDING' AND "runAt" <= now())
-           OR ("status" = 'RUNNING' AND "lockedAt" < now() - make_interval(mins => ${STALE_LOCK_MINUTES}))
+           OR ("status" = 'RUNNING' AND "lockedAt" < now() - make_interval(mins => ${STALE_LOCK_MINUTES}::int))
         ORDER BY "runAt" ASC
         FOR UPDATE SKIP LOCKED
         LIMIT 1)

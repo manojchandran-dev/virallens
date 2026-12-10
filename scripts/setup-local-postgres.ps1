@@ -9,6 +9,7 @@
  Stop:   C:\Manoj\Tools\pg\x\pgsql\bin\pg_ctl.exe -D C:\Manoj\Tools\pg\data stop
 #>
 $ErrorActionPreference = "Stop"
+function Assert-Ok($what) { if ($LASTEXITCODE -ne 0) { throw "$what failed (exit $LASTEXITCODE). If it is -1073741515, install the Visual C++ runtime as admin: winget install -e --id Microsoft.VCRedist.2015+.x64" } }
 $root = "C:\Manoj\Tools\pg"; $pg = "$root\x\pgsql"; $port = 5433
 New-Item -ItemType Directory -Force "$root\dl" | Out-Null
 if (-not (Test-Path $pg)) {
@@ -22,13 +23,16 @@ if (-not (Test-Path "$root\vec")) {
 Copy-Item "$root\vec\lib\vector.dll" "$pg\lib\" -Force
 Copy-Item "$root\vec\share\extension\*" "$pg\share\extension\" -Force
 if (-not (Test-Path "$root\data")) {
-  Set-Content -NoNewline "$root\pw.txt" "postgres"
+  Set-Content -Path "$root\pw.txt" -Value "postgres" -NoNewline -Encoding ascii
   & "$pg\bin\initdb.exe" -D "$root\data" -U postgres --pwfile="$root\pw.txt" -A scram-sha-256 -E UTF8
+  Assert-Ok "initdb"
   Remove-Item "$root\pw.txt"
 }
 & "$pg\bin\pg_ctl.exe" -D "$root\data" -o "-p $port" -l "$root\pg.log" -w start
+Assert-Ok "pg_ctl start"
 $env:PGPASSWORD = "postgres"
 & "$pg\bin\psql.exe" -h localhost -p $port -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='virallens'" | Select-String 1 | Out-Null
 if (-not $?) { & "$pg\bin\psql.exe" -h localhost -p $port -U postgres -c "CREATE DATABASE virallens" }
 & "$pg\bin\psql.exe" -h localhost -p $port -U postgres -d virallens -c "CREATE EXTENSION IF NOT EXISTS vector" -c "SELECT '[1,2,3]'::vector <=> '[1,2,4]'::vector AS pgvector_works"
+Assert-Ok "CREATE EXTENSION vector"
 Write-Host "Postgres ready on port $port (user postgres / password postgres, db virallens)."

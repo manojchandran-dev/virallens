@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import type { Logger } from "pino";
 import type { Database, Tx } from "../../shared/db.js";
 import type { FileStorage } from "../../shared/storage.js";
@@ -141,17 +142,18 @@ export class ProcessingService {
 
   private async insertChunks(tx: Tx, userId: string, documentId: string, versionId: string, chunks: TextChunk[], vectors: number[][]): Promise<void> {
     for (let i = 0; i < chunks.length; i += INSERT_BATCH) {
-      const slice = chunks.slice(i, i + INSERT_BATCH);
-      for (const [j, c] of slice.entries()) {
+      const rows = chunks.slice(i, i + INSERT_BATCH).map((c, j) => {
         const vec = vectors[i + j];
         if (!vec) throw new Error("embedding count mismatch");
-        await tx.$executeRaw`
-          INSERT INTO "DocumentChunk"
-            ("id","userId","documentId","versionId","chunkIndex","pageNumber","content","tokenCount","embedding","metadata","updatedAt")
-          VALUES (${randomUUID()}::uuid, ${userId}::uuid, ${documentId}::uuid, ${versionId}::uuid, ${c.chunkIndex},
-                  ${c.pageNumber}, ${c.content}, ${c.tokenCount}, ${toVectorLiteral(vec)}::vector,
-                  ${JSON.stringify({ isTable: c.isTable })}::jsonb, now())`;
-      }
+        return Prisma.sql`(${randomUUID()}::uuid, ${userId}::uuid, ${documentId}::uuid, ${versionId}::uuid, ${c.chunkIndex},
+          ${c.pageNumber}, ${c.content}, ${c.tokenCount}, ${toVectorLiteral(vec)}::vector,
+          ${JSON.stringify({ isTable: c.isTable })}::jsonb, now())`;
+      });
+      // One round trip per batch (not per chunk): matters a lot with a remote database.
+      await tx.$executeRaw`
+        INSERT INTO "DocumentChunk"
+          ("id","userId","documentId","versionId","chunkIndex","pageNumber","content","tokenCount","embedding","metadata","updatedAt")
+        VALUES ${Prisma.join(rows)}`;
     }
   }
 

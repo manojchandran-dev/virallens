@@ -21,7 +21,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   if (res.status === 204) return undefined as T;
   const text = await res.text();
-  const json: unknown = text ? JSON.parse(text) : undefined;
+  let json: unknown;
+  try {
+    json = text ? JSON.parse(text) : undefined;
+  } catch {
+    // Non-JSON body: typically the proxy answering 500/502 because the API is down.
+    throw new ApiError(res.status, "SERVER_UNAVAILABLE", "Can't reach the server right now. Please try again in a moment.");
+  }
   if (!res.ok) {
     const err = (json as ApiErrorBody | undefined)?.error;
     throw new ApiError(res.status, err?.code ?? "UNKNOWN", err?.message ?? "Request failed", err?.requestId);
