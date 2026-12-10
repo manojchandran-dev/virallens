@@ -92,3 +92,12 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
   .demo-q, .demo-think, .demo-a, .demo-type, .demo-src { animation: none !important; }
   .demo-think { display: none; }
 }
+
+/* ---- Decorative patterns ---- */
+.pattern-dots { background-image: radial-gradient(circle, color-mix(in oklab, var(--color-brand-500) 38%, transparent) 1.4px, transparent 1.6px); background-size: 22px 22px; mask-image: radial-gradient(ellipse at 50% 45%, black 15%, transparent 78%); }
+.pattern-rings { background-image: repeating-radial-gradient(circle at 100% 0%, transparent 0 28px, rgb(255 255 255 / 0.09) 28px 29px); }
+.pattern-rings-soft { background-image: repeating-radial-gradient(circle at 0% 100%, transparent 0 34px, color-mix(in oklab, var(--color-brand-500) 22%, transparent) 34px 35px); mask-image: radial-gradient(circle at 0% 100%, black 10%, transparent 65%); }
+.pattern-diag { background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 14px); mask-image: linear-gradient(to bottom, black, transparent 90%); }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 40s linear infinite; }
+.chip-float { animation: float-y 5s ease-in-out infinite; }

@@ -52,6 +52,9 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-950 p-12 text-white lg:flex">
         <div className="auth-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="pattern-rings pointer-events-none absolute inset-0" aria-hidden />
+        <div className="spin-slow pointer-events-none absolute -bottom-40 -right-40 h-[520px] w-[520px] rounded-full border border-dashed border-white/20" aria-hidden />
+        <div className="spin-slow pointer-events-none absolute -bottom-24 -right-24 h-[320px] w-[320px] rounded-full border border-white/15 [animation-direction:reverse]" aria-hidden />
         <div className="auth-orb-a pointer-events-none absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl" aria-hidden />
         <div className="auth-orb-b pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
         <span className="relative inline-flex items-center gap-2.5 text-lg font-semibold">
@@ -72,6 +75,11 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
       <div className="relative flex flex-col items-center overflow-hidden lg:justify-center lg:px-4 lg:py-10">
         <header className="relative w-full overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-950 px-6 pb-24 pt-10 text-white lg:hidden">
           <div className="auth-grid pointer-events-none absolute inset-0" aria-hidden />
+          <div className="pattern-rings pointer-events-none absolute inset-0" aria-hidden />
+          <div className="pattern-diag pointer-events-none absolute inset-0" aria-hidden />
+          <span className="chip-float absolute right-8 top-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur" aria-hidden><FileText className="h-5 w-5 text-cyan-100" /></span>
+          <span className="chip-float absolute right-24 top-32 flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-white/10 backdrop-blur [animation-delay:1.2s]" aria-hidden><Sparkles className="h-4 w-4 text-fuchsia-200" /></span>
+          <span className="chip-float absolute bottom-10 right-12 flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur [animation-delay:2.4s]" aria-hidden><Lock className="h-4 w-4 text-indigo-100" /></span>
           <div className="auth-orb-a pointer-events-none absolute -left-16 top-4 h-56 w-56 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden />
           <div className="auth-orb-b pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full bg-fuchsia-500/30 blur-3xl" aria-hidden />
           <div className="relative mx-auto max-w-sm stagger space-y-5">
@@ -84,6 +92,8 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
           </div>
         </header>
         <div className="auth-orb-a pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-brand-500/15 blur-3xl" aria-hidden />
+        <div className="pattern-dots pointer-events-none absolute inset-0 top-[220px] lg:top-0" aria-hidden />
+        <div className="pattern-rings-soft pointer-events-none absolute inset-0" aria-hidden />
         <ThemeToggle className="absolute right-4 top-4 z-10 max-lg:text-white" />
         <div className="relative z-10 -mt-12 w-full max-w-sm px-4 pb-10 lg:mt-0 lg:px-0 lg:pb-0">
         <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-surface/90 p-8 shadow-xl backdrop-blur-xl">
