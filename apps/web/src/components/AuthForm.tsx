@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useToast } from "@/components/Toast";
 import { Button, Field } from "@/components/ui";
@@ -70,16 +69,28 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
         </div>
         <p className="relative text-xs text-indigo-200">If it isn't in your documents, it says so, instead of guessing.</p>
       </aside>
-      <div className="relative flex items-center justify-center overflow-hidden px-4 py-10">
+      <div className="relative flex flex-col items-center overflow-hidden lg:justify-center lg:px-4 lg:py-10">
+        <header className="relative w-full overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-950 px-6 pb-24 pt-10 text-white lg:hidden">
+          <div className="auth-grid pointer-events-none absolute inset-0" aria-hidden />
+          <div className="auth-orb-a pointer-events-none absolute -left-16 top-4 h-56 w-56 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden />
+          <div className="auth-orb-b pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full bg-fuchsia-500/30 blur-3xl" aria-hidden />
+          <div className="relative mx-auto max-w-sm stagger space-y-5">
+            <span className="inline-flex items-center gap-2.5 text-lg font-semibold">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="" width={36} height={36} className="rounded-full ring-2 ring-white/40" /> ViralLens
+            </span>
+            <h2 className="text-2xl font-semibold leading-tight tracking-tight"><span className="gradient-text">Ask your documents anything.</span><br />Trust every answer.</h2>
+            <p className="flex items-center gap-2 text-sm text-indigo-100"><Quote className="h-4 w-4 shrink-0 text-cyan-200" aria-hidden />Every answer cites its document, version and page.</p>
+          </div>
+        </header>
         <div className="auth-orb-a pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-brand-500/15 blur-3xl" aria-hidden />
-        <div className="auth-orb-b pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden />
-        <ThemeToggle className="absolute right-4 top-4" />
-        <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-neutral-200 bg-surface/80 p-8 shadow-xl backdrop-blur-xl">
+        <ThemeToggle className="absolute right-4 top-4 z-10 max-lg:text-white" />
+        <div className="relative z-10 -mt-12 w-full max-w-sm px-4 pb-10 lg:mt-0 lg:px-0 lg:pb-0">
+        <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-surface/90 p-8 shadow-xl backdrop-blur-xl">
           <div className={"absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-brand-100 transition-opacity " + (busy ? "opacity-100" : "opacity-0")} aria-hidden>
             <div className="auth-progress h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 to-cyan-400" />
           </div>
           <div className="stagger">
-            <div className="mb-6 lg:hidden"><Logo /></div>
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
               <p className="mb-6 mt-1 text-sm text-neutral-500">{subtitle}</p>
@@ -87,6 +98,7 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
             <div>{children}</div>
             <p className="mt-6 text-center text-sm text-neutral-500">{footer}</p>
           </div>
+        </div>
         </div>
       </div>
     </div>
