@@ -121,3 +121,8 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
 /* Brand wordmark */
 .brand-wordmark { font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.03em; }
 .brand-wordmark-lg { font-size: 1.875rem; line-height: 1; background: linear-gradient(90deg, #fff 0%, #fff 45%, #a5f3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 14px rgb(99 102 241 / 0.55)); }
+
+/* Slim scrollbar for the chat composer */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 55%, transparent) transparent; }
+.thin-scroll::-webkit-scrollbar { width: 6px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-neutral-500) 55%, transparent); border-radius: 9999px; }

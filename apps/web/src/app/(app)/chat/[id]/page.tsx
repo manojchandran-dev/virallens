@@ -20,6 +20,7 @@ const ANALYSES: { icon: LucideIcon; title: string; hint: string; prompt: string;
   { icon: ShieldAlert, title: "Risks & gaps", hint: "Concerns, caveats and open questions", prompt: "What risks, caveats or open questions does this document mention?", tone: "bg-rose-500/15 text-rose-600" },
 ];
 
+const MAX_INPUT_PX = 280;
 const STEPS = ["Searching your documents…", "Reading the most relevant passages…", "Checking the evidence…", "Writing a cited answer…"];
 
 function Thinking() {
@@ -47,7 +48,19 @@ export default function ChatPage() {
   const conv = useConversation(id);
   const send = useSendMessage(id);
   const bottom = useRef<HTMLDivElement>(null);
-  const { register, handleSubmit, reset, formState: { isValid } } = useForm<{ content: string }>({ resolver: zodResolver(sendMessageBody), mode: "onChange" });
+  const { register, handleSubmit, reset, watch, formState: { isValid } } = useForm<{ content: string }>({ resolver: zodResolver(sendMessageBody), mode: "onChange" });
+  const field = register("content");
+  const box = useRef<HTMLTextAreaElement | null>(null);
+  const draft = watch("content");
+
+  // Grow with the text up to MAX_INPUT_PX, then scroll (like ChatGPT / Claude); shrink back after sending.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_PX)}px`;
+    el.style.overflowY = el.scrollHeight > MAX_INPUT_PX ? "auto" : "hidden";
+  }, [draft]);
 
   const messages = conv.data?.messages ?? [];
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.length, send.isPending]);
@@ -102,15 +115,16 @@ export default function ChatPage() {
       </div></div>
 
       <form onSubmit={onSubmit} className="bg-gradient-to-t from-surface via-surface to-transparent px-4 pb-4 pt-2">
-        <div className="composer mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-neutral-300 bg-surface p-2 shadow-md transition-all">
+        <div className="composer mx-auto flex max-w-3xl items-end gap-2 rounded-3xl border border-neutral-300 bg-surface p-2 shadow-md transition-all">
           <textarea
-            {...register("content")}
+            {...field}
+            ref={(el) => { field.ref(el); box.current = el; }}
             rows={1}
             aria-label="Your question"
             placeholder="Ask a question about your documents…"
             maxLength={4000}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void onSubmit(); } }}
-            className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] placeholder:text-neutral-400 focus:outline-none"
+            className="thin-scroll min-h-11 flex-1 resize-none overflow-hidden bg-transparent px-3 py-2.5 text-[15px] leading-6 placeholder:text-neutral-400 focus:outline-none"
           />
           <Button type="submit" disabled={!isValid || send.isPending} aria-label="Send" className="h-11 w-11 rounded-xl px-0"><SendHorizonal className="h-4 w-4" /></Button>
         </div>
