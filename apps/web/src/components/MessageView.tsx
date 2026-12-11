@@ -30,7 +30,7 @@ function Inline({ text, byId }: { text: string; byId: Map<string, CitationDto> }
             </button>
           );
         });
-        return bold ? <strong key={k} className="box-decoration-clone rounded-md bg-brand-100/70 px-1 py-0.5 font-semibold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
+        return bold ? <strong key={k} className="box-decoration-clone rounded-md bg-brand-100/70 px-1 py-0.5 font-bold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
       })}
     </>
   );
@@ -39,10 +39,17 @@ function Inline({ text, byId }: { text: string; byId: Map<string, CitationDto> }
 type Block = { kind: "p"; text: string } | { kind: "ul" | "ol"; items: string[] };
 
 /** Tiny, safe formatter: paragraphs, "- " bullets and "1. " numbered lists. */
+/** Fallback when the model marked nothing: bold figures, acronyms, CamelCase names and dotted identifiers (never touches [S#] chips). */
+const KEY_TERM = /(\b\d[\d,.]*(?:\s?(?:%|[KMB]\+?|million|billion|thousand|crore|lakh|USD|INR|EUR))?(?![\d\w])|\b[A-Z]{2,}[a-z]*\b|\b[A-Z][a-z]+(?:[A-Z][a-z]+)+\b|\b[A-Za-z]+\.[a-z]\w+\b)/g;
+function autoEmphasis(text: string): string {
+  if (text.includes("**")) return text;
+  return text.split(/(\[S\d+\])/g).map((seg) => (/^\[S\d+\]$/.test(seg) ? seg : seg.replace(KEY_TERM, (m) => (/^\d+\.?$/.test(m) && m.length < 2 ? m : `**${m.replace(/[.,]+$/, "")}**${/[.,]+$/.exec(m)?.[0] ?? ""}`)))).join("");
+}
+
 function toBlocks(text: string): Block[] {
   const blocks: Block[] = [];
   // Models sometimes put bullets on one line ("... [S1]. - Next point"): split those too.
-  for (const raw of text.replace(/(?<=[.!?\]:;])[ \t]+(?=[-•][ \t]+\S)/g, "\n").split("\n")) {
+  for (const raw of autoEmphasis(text).replace(/(?<=[.!?\]:;])[ \t]+(?=[-•][ \t]+\S)/g, "\n").split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     const bullet = /^[-*•]\s+(.*)$/.exec(line);
