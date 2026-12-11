@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Chat pages fill the viewport; the conversation list lives in the main sidebar (see RecentChats). */
+/** Chat pages fill the viewport below the mobile top bar (3.5rem); the conversation list lives in the sidebar. */
 export default function ChatLayout({ children }: { children: ReactNode }) {
-  return <div className="h-screen min-w-0">{children}</div>;
+  return <div className="h-[calc(100dvh-3.5rem)] min-w-0 lg:h-screen">{children}</div>;
 }

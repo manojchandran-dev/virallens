@@ -77,9 +77,9 @@ function Shell({ title, subtitle, children, footer, busy }: { title: string; sub
           <div className="auth-grid pointer-events-none absolute inset-0" aria-hidden />
           <div className="pattern-rings pointer-events-none absolute inset-0" aria-hidden />
           <div className="pattern-diag pointer-events-none absolute inset-0" aria-hidden />
-          <span className="chip-float absolute right-8 top-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur" aria-hidden><FileText className="h-5 w-5 text-cyan-100" /></span>
-          <span className="chip-float absolute right-24 top-32 flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-white/10 backdrop-blur [animation-delay:1.2s]" aria-hidden><Sparkles className="h-4 w-4 text-fuchsia-200" /></span>
-          <span className="chip-float absolute bottom-10 right-12 flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur [animation-delay:2.4s]" aria-hidden><Lock className="h-4 w-4 text-indigo-100" /></span>
+          <span className="chip-float absolute right-8 top-20 hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur" aria-hidden><FileText className="h-5 w-5 text-cyan-100" /></span>
+          <span className="chip-float absolute right-24 top-32 hidden sm:flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-white/10 backdrop-blur [animation-delay:1.2s]" aria-hidden><Sparkles className="h-4 w-4 text-fuchsia-200" /></span>
+          <span className="chip-float absolute bottom-10 right-12 hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur [animation-delay:2.4s]" aria-hidden><Lock className="h-4 w-4 text-indigo-100" /></span>
           <div className="auth-orb-a pointer-events-none absolute -left-16 top-4 h-56 w-56 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden />
           <div className="auth-orb-b pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full bg-fuchsia-500/30 blur-3xl" aria-hidden />
           <div className="relative mx-auto max-w-sm stagger space-y-5">

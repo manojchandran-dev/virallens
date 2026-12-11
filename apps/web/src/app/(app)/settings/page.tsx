@@ -47,7 +47,7 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-5xl px-6 py-5 lg:px-8">
       <PageHeader title="Account settings" description="Manage your profile and keep your account secure." />
       <div className="stagger grid gap-5 lg:grid-cols-2 lg:items-stretch">
-        <div className="flex flex-col gap-5">
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
         <Card>
           <div className="relative z-10 p-5">
             <div className="flex flex-wrap items-center gap-5">
@@ -61,13 +61,13 @@ export default function SettingsPage() {
                 <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-600"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Private workspace · only you can see your data</span>
               </div>
             </div>
-            <dl className="mt-5 grid grid-cols-3 gap-2.5">
+            <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {[
                 { icon: CalendarDays, label: "Member since", value: me.data ? new Date(me.data.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "…", tone: "bg-emerald-500/15 text-emerald-600" },
                 { icon: FileText, label: "Documents", value: docs.data ? String(docs.data.pagination.total) : "…", tone: "bg-rose-500/15 text-rose-600" },
                 { icon: MessageSquare, label: "Chats", value: chats.data ? String(chats.data.data.length) : "…", tone: "bg-amber-500/15 text-amber-600" },
-              ].map(({ icon: Icon, label, value, tone }) => (
-                <div key={label} className="flex flex-col gap-2 rounded-xl bg-neutral-50 p-3">
+              ].map(({ icon: Icon, label, value, tone }, i) => (
+                <div key={label} className={"flex flex-col gap-2 rounded-xl bg-neutral-50 p-3 " + (i === 0 ? "col-span-2 sm:col-span-1" : "")}>
                   <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + tone}><Icon className="h-4 w-4" aria-hidden /></span>
                   <div className="min-w-0"><dt className="text-xs text-neutral-500">{label}</dt><dd className="truncate text-sm font-semibold">{value}</dd></div>
                 </div>
@@ -76,7 +76,7 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card className="flex flex-1 flex-wrap items-center justify-between gap-4 p-5">
+        <Card className="order-last flex flex-wrap items-center justify-between gap-4 p-5 lg:order-none lg:flex-1">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600"><LogOut className="h-4 w-4" aria-hidden /></span>
             <div><h2 className="text-sm font-semibold">Sign out</h2><p className="text-xs text-neutral-500">End your session on this device.</p></div>

@@ -128,7 +128,7 @@ export default function ChatPage() {
           />
           <Button type="submit" disabled={!isValid || send.isPending} aria-label="Send" className="h-11 w-11 rounded-xl px-0"><SendHorizonal className="h-4 w-4" /></Button>
         </div>
-        <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-neutral-500">Press Enter to send · Shift+Enter for a new line · Answers are limited to your documents</p>
+        <p className="mx-auto mt-2 hidden max-w-3xl text-center text-[11px] text-neutral-500 sm:block">Press Enter to send · Shift+Enter for a new line · Answers are limited to your documents</p>
       </form>
     </div>
   );

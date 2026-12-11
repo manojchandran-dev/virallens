@@ -48,11 +48,12 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
   return (
     <div>
       <div
+        onClick={(e) => { if (!(e.target as HTMLElement).closest("button") && !upload.isPending) input.current?.click(); }}
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); submit(e.dataTransfer.files[0]); }}
         className={clsx(
-          "group relative flex flex-col items-center overflow-hidden rounded-2xl border-2 border-dashed text-center transition-all duration-200",
+          "group relative flex cursor-pointer flex-col items-center overflow-hidden rounded-2xl border-2 border-dashed text-center transition-all duration-200",
           compact ? "px-6 py-6" : "px-6 py-10",
           drag ? "scale-[1.01] border-brand-500 bg-brand-50 shadow-lg shadow-brand-500/20" : "border-neutral-300 bg-surface hover:border-brand-500/70",
         )}
@@ -61,11 +62,11 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
         <span className={clsx("relative mb-3 flex items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-lg shadow-brand-500/30 transition-transform duration-200 group-hover:scale-105", compact ? "h-11 w-11" : "h-14 w-14", !upload.isPending && "auth-float")}>
           {upload.isPending ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden /> : drag ? <FileUp className="h-6 w-6" aria-hidden /> : <UploadCloud className="h-6 w-6" aria-hidden />}
         </span>
-        <p className="relative text-base font-semibold">{upload.isPending ? "Uploading…" : drag ? "Drop to upload" : (label ?? "Drag & drop a PDF here")}</p>
+        <p className="relative text-base font-semibold">{upload.isPending ? "Uploading…" : drag ? "Drop to upload" : (label ?? <><span className="sm:hidden">Tap to upload a PDF</span><span className="hidden sm:inline">Drag &amp; drop a PDF here</span></>)}</p>
         <p className="relative mt-1 text-sm text-neutral-500">
           or{" "}
           <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="font-medium text-brand-700 hover:underline disabled:opacity-50">browse files</button>
-          {" "}· or paste with <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">Ctrl</kbd> + <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">V</kbd> · PDF only, up to {MAX_MB} MB
+          <span className="hidden sm:inline">{" "}· or paste with <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">Ctrl</kbd> + <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">V</kbd></span> · PDF only, up to {MAX_MB} MB
         </p>
         {!compact && (
           <ol className="relative mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-neutral-500">

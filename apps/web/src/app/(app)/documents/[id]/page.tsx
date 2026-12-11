@@ -64,7 +64,7 @@ export default function DocumentDetailPage() {
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
           <h2 className="mb-2 text-sm font-semibold">Upload a new version</h2>
-          {replaceBlocked ? <Card className="p-4 text-sm text-neutral-500">A version is still processing. You can upload another once it finishes. The current active version keeps answering questions meanwhile.</Card> : <UploadDropzone documentId={d.id} label="Drop the updated PDF here, or" />}
+          {replaceBlocked ? <Card className="p-4 text-sm text-neutral-500">A version is still processing. You can upload another once it finishes. The current active version keeps answering questions meanwhile.</Card> : <UploadDropzone documentId={d.id} label="Drop the updated PDF here" />}
         </div>
         <div>
           <h2 className="mb-2 text-sm font-semibold">Danger zone</h2>

@@ -34,7 +34,7 @@ function Item({ c, active, onDelete }: { c: ConversationDto; active: boolean; on
       >
         <span className="truncate">{c.title}</span>
       </Link>
-      <div className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      <div className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         <button aria-label={`Delete conversation ${c.title}`} onClick={onDelete} className="rounded p-1.5 text-neutral-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
       </div>
     </li>
