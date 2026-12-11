@@ -132,11 +132,10 @@ export function MessageView({ message }: { message: MessageDto }) {
       </div>
     );
   }
-  const notFound = message.answerable === false || message.citations.length === 0;
   return (
     <div className="animate-fade-up flex gap-3">
       <AssistantAvatar />
-      <div className={clsx("min-w-0 flex-1 rounded-2xl rounded-tl-md border px-5 py-4 shadow-sm sm:px-8 sm:py-5", notFound ? "border-neutral-300 bg-neutral-100" : "border-neutral-200 bg-surface")}>
+      <div className={clsx("min-w-0 flex-1 rounded-2xl rounded-tl-md border px-5 py-4 shadow-sm sm:px-8 sm:py-5", "border-neutral-200 bg-surface")}>
         <AnswerText text={message.content} citations={message.citations} />
         {message.citations.length > 0 && (
           <div className="mt-5 border-t border-neutral-200 pt-4">

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { smallTalkReply } from "./smallTalk.js";
 import { titleFromQuestion } from "./title.js";
 import type {
   CitationDto,
@@ -140,13 +141,19 @@ export class ConversationService {
     const firstTurn = ctx.history.length === 0;
     const titlePromise: Promise<string | null> = firstTurn && this.generator.suggestTitle ? this.generator.suggestTitle(question) : Promise.resolve(null);
 
-    const queryEmbedding = await this.embedder.embedQuery(question);
-    const chunks = await this.db.withTenant(userId, (tx) =>
-      this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK, embeddingModel: this.embedder.model }),
-    );
+    // Greetings / acknowledgements need no retrieval and no model call.
+    const chat = smallTalkReply(question);
+    const queryEmbedding = chat ? null : await this.embedder.embedQuery(question); // external call stays outside the DB transaction
+    const chunks = queryEmbedding
+      ? await this.db.withTenant(userId, (tx) =>
+          this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK, embeddingModel: this.embedder.model }),
+        )
+      : [];
 
     let answer: { answerable: boolean; answer: string; citations: CitationDto[] };
-    if (!isEvidenceSufficient(chunks, this.cfg.minSimilarity)) {
+    if (chat) {
+      answer = { answerable: true, answer: chat, citations: [] };
+    } else if (!isEvidenceSufficient(chunks, this.cfg.minSimilarity)) {
       answer = { answerable: false, answer: NOT_FOUND_ANSWER, citations: [] };
     } else {
       const sources: SourceExcerpt[] = chunks.map((c, i) => ({
