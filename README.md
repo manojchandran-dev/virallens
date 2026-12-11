@@ -143,6 +143,12 @@ argon2id; session tokens random, only SHA-256 stored; HTTP-only + SameSite=Lax (
 - Worker runs in the API process by default; no per-user quota.
 - Replacing a document keeps the old PDF file but deletes its chunks (history shows old citations; click opens the retained file).
 
+## Deploying
+The app is two deployables, so it cannot live entirely on a serverless host:
+1. **Web (Vercel).** Import the GitHub repo, set **Root Directory** to `apps/web` (leave "Include source files outside of the Root Directory" on, because `packages/contracts` is a workspace), framework preset Next.js. Environment variable: `API_URL` = the public URL of the API (the `/api/*` rewrite in `next.config.ts` proxies to it, which keeps the session cookie first-party).
+2. **API (Render / Railway / Fly.io, a long-running Node service).** Build `npm ci`, start `npx tsx apps/api/src/main.ts` (or use `apps/api/Dockerfile`). It needs a **persistent disk** mounted at `STORAGE_LOCAL_DIR` (uploaded PDFs) and runs the processing worker in-process, so run **one instance**. Set `NODE_ENV=production`, `WEB_ORIGIN` = the Vercel URL, `DATABASE_URL` = the restricted `app_user` connection string, and the AI keys (never in the repo). Put the API in the same region as the database.
+3. Known limit: Vercel caps proxied request bodies at a few MB, so uploads near 50 MB may fail through the Vercel rewrite; point the browser at the API origin directly or host the web app on the same service if that matters.
+
 ## Trade-offs
 Postgres queue over BullMQ (no Redis, at-least-once, polling latency); sessions in DB over JWT (revocation vs. one extra lookup); RLS adds a transaction per request; Prisma needs raw SQL for vector/FTS.
 
