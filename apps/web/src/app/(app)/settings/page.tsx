@@ -32,9 +32,9 @@ export default function SettingsPage() {
             <div className="pattern-rings pointer-events-none absolute inset-0" aria-hidden />
           </div>
           <div className="relative z-10 px-6 pb-6">
-            <div className="-mt-10 flex items-start gap-4">
+            <div className="-mt-8 flex items-start gap-4">
               <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 text-3xl font-semibold text-white shadow-lg ring-4 ring-[var(--color-surface)]" aria-hidden>{initial}</span>
-              <div className="mt-12 min-w-0">
+              <div className="min-w-0 pt-11">
                 {me.data ? <h2 className="truncate text-xl font-semibold tracking-tight">{me.data.name}</h2> : <Skeleton className="h-6 w-40" />}
                 <p className="text-sm text-neutral-500">Your private workspace</p>
               </div>
