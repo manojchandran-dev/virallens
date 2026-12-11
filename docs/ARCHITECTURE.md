@@ -141,7 +141,7 @@ Vitest everywhere; integration tests use a real Postgres+pgvector (separate test
 - Embedding model `voyage-3.5` (1024-d); Claude model id from env (`ANTHROPIC_MODEL`), no default hard-coded in logic.
 - Postgres-backed job queue behind `JobQueue` port.
 - Sessions in DB (not JWT) for revocation.
-- Max upload 25 MB, PDFs only; scanned PDFs are reported as "no extractable text" until OCR exists.
+- Max upload 50 MB, PDFs only; scanned PDFs are reported as "no extractable text" until OCR exists.
 - One conversation may span several documents (selected in sidebar).
 
 ## 14. Risks

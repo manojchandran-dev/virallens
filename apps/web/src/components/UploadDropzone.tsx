@@ -7,7 +7,7 @@ import { useToast } from "@/components/Toast";
 import { useUploadDocument } from "@/features/hooks";
 import { errorMessage } from "@/lib/api";
 
-const MAX_MB = 25;
+const MAX_MB = 50;
 const STEPS = ["Upload", "Process & index", "Chat with citations"];
 
 /** Used for new documents (no documentId) and for uploading a new version of an existing one. */

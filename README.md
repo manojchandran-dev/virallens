@@ -137,7 +137,7 @@ argon2id; session tokens random, only SHA-256 stored; HTTP-only + SameSite=Lax (
 - Free-tier Gemini is rate-limited and occasionally overloaded; the generator retries transient failures, but a busy period can still return a "try again" error.
 - **No OCR**: scanned PDFs fail with `NO_EXTRACTABLE_TEXT` (extractor is a port; OCR is the planned extension).
 - Table extraction is heuristic (column gaps), no ruling-line detection; complex/merged tables degrade.
-- Uploads are buffered in memory (≤25 MB) – streaming to disk/S3 would be needed for larger files.
+- Uploads are buffered in memory (≤50 MB) – streaming to disk/S3 would be needed for larger files.
 - Only local-disk storage is implemented; the `FileStorage` port is S3-ready but no S3 adapter exists.
 - Non-streaming answers (no SSE yet). Retrieval does an exact filtered scan (correct, fine for per-user volumes); HNSW helps only for unfiltered scale.
 - Worker runs in the API process by default; no per-user quota.
