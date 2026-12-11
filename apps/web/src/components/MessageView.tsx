@@ -30,7 +30,7 @@ function Inline({ text, byId }: { text: string; byId: Map<string, CitationDto> }
             </button>
           );
         });
-        return bold ? <strong key={k} className="font-semibold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
+        return bold ? <strong key={k} className="box-decoration-clone rounded-md bg-brand-100/70 px-1 py-0.5 font-semibold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
       })}
     </>
   );
@@ -66,10 +66,18 @@ function AnswerText({ text, citations }: { text: string; citations: CitationDto[
           <p key={i}><Inline text={b.text} byId={byId} /></p>
         ) : (
           (() => {
-            const List = b.kind === "ul" ? "ul" : "ol";
+            const List = b.kind === "ul" ? "ul" : "ol"; // list-none: markers are drawn manually below
             return (
-              <List key={i} className={clsx("space-y-2 pl-5", b.kind === "ul" ? "list-disc marker:text-brand-500" : "list-decimal marker:font-semibold marker:text-brand-600")}>
-                {b.items.map((it, j) => <li key={j} className="pl-1"><Inline text={it} byId={byId} /></li>)}
+              <List key={i} className="list-none space-y-2 pl-0">
+                {b.items.map((it, j) => (
+                  <li key={j} className="relative">
+                    {/* marker hangs in the card padding so the text lines up with the paragraphs and Sources */}
+                    {b.kind === "ul"
+                      ? <span className="absolute -left-3.5 top-[0.72rem] h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden />
+                      : <span className="absolute -left-5 w-4 text-right text-sm font-semibold text-brand-600" aria-hidden>{j + 1}.</span>}
+                    <Inline text={it} byId={byId} />
+                  </li>
+                ))}
               </List>
             );
           })()
@@ -121,7 +129,7 @@ export function MessageView({ message }: { message: MessageDto }) {
   return (
     <div className="animate-fade-up flex gap-3">
       <AssistantAvatar />
-      <div className={clsx("min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border px-4 py-3 shadow-sm", notFound ? "border-neutral-300 bg-neutral-100" : "border-neutral-200 bg-surface")}>
+      <div className={clsx("min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border px-5 py-3 shadow-sm", notFound ? "border-neutral-300 bg-neutral-100" : "border-neutral-200 bg-surface")}>
         <AnswerText text={message.content} citations={message.citations} />
         {message.citations.length > 0 && (
           <div className="mt-3 border-t border-neutral-200 pt-3">
