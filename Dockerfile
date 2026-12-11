@@ -1,3 +1,4 @@
+# API image (kept at the repo root so Render, Railway and Fly find it with default settings). The web app has its own: apps/web/Dockerfile.
 FROM node:22-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app

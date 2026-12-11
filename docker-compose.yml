@@ -16,7 +16,7 @@ services:
       retries: 20
 
   api:
-    build: { context: ., dockerfile: apps/api/Dockerfile }
+    build: { context: ., dockerfile: Dockerfile }
     depends_on: { db: { condition: service_healthy } }
     environment:
       NODE_ENV: development

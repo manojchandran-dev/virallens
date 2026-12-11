@@ -5,7 +5,7 @@ services:
   - type: web
     name: virallens-api
     runtime: docker
-    dockerfilePath: ./apps/api/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     region: ohio            # same region as the Neon database (us-east-2) keeps database round trips fast
     plan: starter
