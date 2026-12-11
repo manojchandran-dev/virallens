@@ -2,6 +2,12 @@
 
 Multi-user AI document intelligence. Each person signs up, uploads their **own** PDFs, and asks questions in plain language. Answers come **only** from their documents, every answer shows its sources (document, version, page), and clicking a source opens the original PDF at that page. If the answer is not in the documents, the app says so instead of guessing.
 
+## Live demo
+
+**https://virallens-xi-nine.vercel.app/login** (web on Vercel, API on Render, database on Neon). Create an account on the Register page and try it; no setup needed.
+
+> The API runs on Render's free plan, which sleeps after about 15 minutes idle. If the first request is slow, wait up to a minute and retry. Uploaded files can be lost when the server restarts (no persistent disk on the free plan); see [deploying](#deploying-vercel--render).
+
 **Contents:** [What you can do](#what-you-can-do) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Key decisions](#key-decisions-and-trade-offs) · [Security](#security) · [Setup without Docker](#manual-setup) · [Configuration](#configuration) · [Testing and verification](#testing-and-verification) · [Deploying](#deploying-vercel--render) · [Troubleshooting](#troubleshooting) · [Not built](#what-i-chose-not-to-build-and-why) · [Limitations](#known-limitations) · [Risks](#biggest-risks) · [AI setup](#ai-setup-and-where-the-ai-was-wrong)
 
 ---
@@ -223,7 +229,7 @@ What has actually been verified, and what has not:
 | Browser checks (phone, tablet, desktop, dark mode, paste/bulk upload, chat flow, sign-out, delete confirmations) | ✅ checked manually with Playwright; no automated browser suite |
 | Live Voyage and Claude providers | ⚠️ implemented, not exercised (no paid keys) |
 | `docker compose up --build` | ⚠️ not run; the API image builds on Render |
-| Deployed Vercel + Render setup | ⚠️ web deployed; see [deploying](#deploying-vercel--render) for the API status |
+| Deployed Vercel + Render setup | ✅ web on Vercel and API on Render are live (link at the top); the API is on the free plan, so see the cold-start note in [deploying](#deploying-vercel--render) |
 
 **Performance note:** answers take about 6 to 9 seconds when the API runs far from the database. Each database round trip was measured at about 280 ms from my machine to a Neon database in the US, and one answer needs several. Putting the API and database in the same region removes most of this. A short in-memory session cache and parallel embedding already trim a little.
 
