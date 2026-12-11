@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { FileUp, Loader2, UploadCloud } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/Toast";
 import { useUploadDocument } from "@/features/hooks";
 import { errorMessage } from "@/lib/api";
@@ -29,6 +29,22 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
     });
   };
 
+  // Ctrl/Cmd+V with a copied PDF file (e.g. copied in Explorer/Finder) uploads it, anywhere on the page except text fields.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const file = Array.from(e.clipboardData?.files ?? [])[0];
+      if (!file) return;
+      e.preventDefault();
+      submitRef.current(file);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
+
   return (
     <div>
       <div
@@ -49,7 +65,7 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
         <p className="relative mt-1 text-sm text-neutral-500">
           or{" "}
           <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="font-medium text-brand-700 hover:underline disabled:opacity-50">browse files</button>
-          {" "}· PDF only, up to {MAX_MB} MB
+          {" "}· or paste with <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">Ctrl</kbd> + <kbd className="rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-600">V</kbd> · PDF only, up to {MAX_MB} MB
         </p>
         {!compact && (
           <ol className="relative mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-neutral-500">
