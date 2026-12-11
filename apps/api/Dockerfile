@@ -9,5 +9,6 @@ RUN npm ci
 RUN npx prisma generate --schema apps/api/prisma/schema.prisma
 WORKDIR /app/apps/api
 EXPOSE 4000
-# migrate (owner) -> set app_user password -> start API (connects as app_user, RLS enforced)
-CMD ["sh", "-c", "npx prisma migrate deploy && npx tsx scripts/bootstrap-db.ts && npx tsx src/main.ts"]
+# 1) migrate as the DB owner (MIGRATE_DATABASE_URL, falls back to DATABASE_URL)
+# 2) optionally set the app_user password (APP_DB_PASSWORD) 3) start the API with DATABASE_URL, which MUST be the restricted app_user URL (RLS enforced)
+CMD ["sh", "-c", "export MIGRATE_DATABASE_URL=\"${MIGRATE_DATABASE_URL:-$DATABASE_URL}\" && DATABASE_URL=\"$MIGRATE_DATABASE_URL\" npx prisma migrate deploy && { [ -z \"$APP_DB_PASSWORD\" ] || npx tsx scripts/bootstrap-db.ts; } && exec npx tsx src/main.ts"]

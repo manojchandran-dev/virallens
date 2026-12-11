@@ -1,0 +1,26 @@
+# Render Blueprint for the API (a long-running Node service). The web app goes on Vercel (see README, "Deploying").
+# Secrets are not stored here: every `sync: false` value is entered in the Render dashboard.
+# NOTE: a persistent disk requires a paid instance type (the free plan has no disk, so uploaded PDFs would be lost on redeploy).
+services:
+  - type: web
+    name: virallens-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: ohio            # same region as the Neon database (us-east-2) keeps database round trips fast
+    plan: starter
+    numInstances: 1         # local-disk storage + in-process worker => exactly one instance
+    healthCheckPath: /api/v1/health
+    disk:
+      name: pdf-storage
+      mountPath: /data/storage
+      sizeGB: 5
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: STORAGE_LOCAL_DIR, value: /data/storage }
+      - { key: MAX_UPLOAD_MB, value: "50" }
+      - { key: AI_PROVIDER, value: gemini }            # or "live" (Claude + Voyage); never "fake" in production
+      - { key: WEB_ORIGIN, sync: false }               # your Vercel URL, e.g. https://virallens.vercel.app
+      - { key: DATABASE_URL, sync: false }             # restricted app_user connection string (RLS enforced)
+      - { key: MIGRATE_DATABASE_URL, sync: false }     # owner connection string, used only for migrations at start-up
+      - { key: GEMINI_API_KEY, sync: false }
