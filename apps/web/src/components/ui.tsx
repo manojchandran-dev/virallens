@@ -77,10 +77,10 @@ export const Card = ({ className, children }: { className?: string; children: Re
 );
 
 const STATUS_STYLES: Record<string, string> = {
-  READY: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  PROCESSING: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  UPLOADED: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  FAILED: "bg-red-50 text-red-700 ring-red-600/20",
+  READY: "bg-brand-600 text-white ring-brand-600",
+  PROCESSING: "bg-surface text-neutral-700 ring-neutral-300",
+  UPLOADED: "bg-surface text-neutral-700 ring-neutral-300",
+  FAILED: "bg-neutral-900 text-surface ring-neutral-900",
   SUPERSEDED: "bg-neutral-100 text-neutral-600 ring-neutral-500/20",
   DELETING: "bg-neutral-100 text-neutral-600 ring-neutral-500/20",
 };

@@ -20,7 +20,7 @@ function NewChat() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="animate-fade-up mb-6 flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-lg shadow-brand-500/30"><MessageSquarePlus className="h-6 w-6" aria-hidden /></span>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/30"><MessageSquarePlus className="h-6 w-6" aria-hidden /></span>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Start a conversation</h1>
           <p className="mt-1 text-sm text-neutral-500">Choose which documents the assistant may use. Answers only come from these.</p>
@@ -41,7 +41,7 @@ function NewChat() {
                 <label className="analyze-card flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-neutral-200 bg-surface px-4 py-3 text-sm shadow-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input type="checkbox" checked={selected.includes(d.id)} onChange={() => toggle(d.id)} className="peer sr-only" />
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-neutral-300 text-transparent transition-colors peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500" aria-hidden><Check className="h-4 w-4" /></span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600"><FileText className="h-4 w-4" aria-hidden /></span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-700"><FileText className="h-4 w-4" aria-hidden /></span>
                   <span className="min-w-0 truncate font-medium">{d.title}</span>
                 </label>
               </li>

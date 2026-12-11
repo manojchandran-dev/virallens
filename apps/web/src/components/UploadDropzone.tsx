@@ -59,7 +59,7 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
         )}
       >
         <div className="pattern-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-        <span className={clsx("relative mb-3 flex items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-lg shadow-brand-500/30 transition-transform duration-200 group-hover:scale-105", compact ? "h-11 w-11" : "h-14 w-14", !upload.isPending && "auth-float")}>
+        <span className={clsx("relative mb-3 flex items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/30 transition-transform duration-200 group-hover:scale-105", compact ? "h-11 w-11" : "h-14 w-14", !upload.isPending && "auth-float")}>
           {upload.isPending ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden /> : drag ? <FileUp className="h-6 w-6" aria-hidden /> : <UploadCloud className="h-6 w-6" aria-hidden />}
         </span>
         <p className="relative text-base font-semibold">{upload.isPending ? "Uploading…" : drag ? "Drop to upload" : (label ?? <><span className="sm:hidden">Tap to upload a PDF</span><span className="hidden sm:inline">Drag &amp; drop a PDF here</span></>)}</p>
@@ -78,7 +78,7 @@ export function UploadDropzone({ documentId, label, compact }: { documentId?: st
             ))}
           </ol>
         )}
-        {upload.isPending && <div className="absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-brand-100" aria-hidden><div className="auth-progress h-full w-1/3 bg-gradient-to-r from-brand-500 to-cyan-400" /></div>}
+        {upload.isPending && <div className="absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-brand-100" aria-hidden><div className="auth-progress h-full w-1/3 bg-gradient-to-r from-brand-500 to-brand-700" /></div>}
         <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Choose PDF file" onChange={(e) => { submit(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       <div aria-live="polite" className="mt-2 text-sm">

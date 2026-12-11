@@ -12,12 +12,12 @@ import { useConversation, useSendMessage } from "@/features/hooks";
 import { ApiError, errorMessage } from "@/lib/api";
 
 const ANALYSES: { icon: LucideIcon; title: string; hint: string; prompt: string; tone: string }[] = [
-  { icon: FileText, title: "Summarize", hint: "A short overview of what this is about", prompt: "Summarize this document in a few clear paragraphs.", tone: "bg-indigo-500/15 text-indigo-600" },
-  { icon: ListChecks, title: "Key points", hint: "The most important takeaways", prompt: "What are the key points of this document?", tone: "bg-emerald-500/15 text-emerald-600" },
-  { icon: BarChart3, title: "Numbers & tables", hint: "Figures, totals and comparisons", prompt: "List the important numbers and table values mentioned, with what each refers to.", tone: "bg-sky-500/15 text-sky-600" },
-  { icon: CalendarClock, title: "Dates & deadlines", hint: "Every date and what happens on it", prompt: "List all dates and deadlines mentioned and what each refers to.", tone: "bg-amber-500/15 text-amber-600" },
-  { icon: Users, title: "People & organizations", hint: "Who is mentioned and their role", prompt: "Which people and organizations are mentioned, and what is each one's role?", tone: "bg-fuchsia-500/15 text-fuchsia-600" },
-  { icon: ShieldAlert, title: "Risks & gaps", hint: "Concerns, caveats and open questions", prompt: "What risks, caveats or open questions does this document mention?", tone: "bg-rose-500/15 text-rose-600" },
+  { icon: FileText, title: "Summarize", hint: "A short overview of what this is about", prompt: "Summarize this document in a few clear paragraphs.", tone: "bg-brand-500/15 text-brand-700" },
+  { icon: ListChecks, title: "Key points", hint: "The most important takeaways", prompt: "What are the key points of this document?", tone: "bg-brand-500/15 text-brand-700" },
+  { icon: BarChart3, title: "Numbers & tables", hint: "Figures, totals and comparisons", prompt: "List the important numbers and table values mentioned, with what each refers to.", tone: "bg-brand-500/15 text-brand-700" },
+  { icon: CalendarClock, title: "Dates & deadlines", hint: "Every date and what happens on it", prompt: "List all dates and deadlines mentioned and what each refers to.", tone: "bg-brand-500/15 text-brand-700" },
+  { icon: Users, title: "People & organizations", hint: "Who is mentioned and their role", prompt: "Which people and organizations are mentioned, and what is each one's role?", tone: "bg-brand-500/15 text-brand-700" },
+  { icon: ShieldAlert, title: "Risks & gaps", hint: "Concerns, caveats and open questions", prompt: "What risks, caveats or open questions does this document mention?", tone: "bg-brand-500/15 text-brand-700" },
 ];
 
 const MAX_INPUT_PX = 280;
@@ -37,7 +37,7 @@ function Thinking() {
           <span className="flex gap-1">{[0, 150, 300].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-500" style={{ animationDelay: `${d}ms` }} />)}</span>
           <span key={i} className="text-shimmer animate-fade-up text-xs font-medium">{STEPS[i]}</span>
         </div>
-        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-neutral-100"><div className="auth-progress h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 to-cyan-400" /></div>
+        <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-neutral-100"><div className="auth-progress h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 to-brand-700" /></div>
       </div>
     </div>
   );
@@ -89,7 +89,7 @@ export default function ChatPage() {
             <span className="relative flex h-20 w-20 items-center justify-center">
               <span className="orb-ring absolute inset-0 rounded-full bg-brand-500/30" aria-hidden />
               <span className="orb-ring absolute inset-0 rounded-full bg-brand-500/30 [animation-delay:1.3s]" aria-hidden />
-              <span className="auth-float relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-lg shadow-brand-500/30"><Sparkles className="h-9 w-9" aria-hidden /></span>
+              <span className="auth-float relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/30"><Sparkles className="h-9 w-9" aria-hidden /></span>
             </span>
             <h2 className="animate-fade-up mt-6 text-3xl font-semibold tracking-tight md:text-4xl">What would you like to <span className="gradient-text-brand">know</span>?</h2>
             <p className="animate-fade-up mt-2 max-w-md text-sm text-neutral-500 [animation-delay:0.08s]">Pick an analysis to start, or type your own question below. Every answer comes only from your documents and shows its sources.</p>

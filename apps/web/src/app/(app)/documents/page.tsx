@@ -56,7 +56,7 @@ export default function DocumentsPage() {
           {docs.data.data.map((d) => (
             <li key={d.id} className="analyze-card group flex flex-col rounded-2xl border border-neutral-200 bg-surface p-4 shadow-sm">
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600"><FileText className="h-5 w-5" aria-hidden /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-700"><FileText className="h-5 w-5" aria-hidden /></span>
                 <Link href={`/documents/${d.id}`} className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold group-hover:text-brand-700">{d.title}</p>
                   <p className="mt-0.5 text-xs text-neutral-500">
@@ -65,7 +65,7 @@ export default function DocumentsPage() {
                 </Link>
                 <StatusBadge status={d.status} />
               </div>
-              {d.pendingVersion && <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1 text-xs text-amber-700">New version: {d.pendingVersion.status.toLowerCase()}</p>}
+              {d.pendingVersion && <p className="mt-2 rounded-lg bg-brand-50 px-2.5 py-1 text-xs text-brand-700">New version: {d.pendingVersion.status.toLowerCase()}</p>}
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
                 <Link href={`/documents/${d.id}`} className="text-xs font-medium text-neutral-500 hover:text-neutral-900">Details &amp; versions</Link>
                 {d.status === "READY" ? (

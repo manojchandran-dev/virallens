@@ -2,11 +2,11 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
   /* Semantic surface: cards, inputs, sidebars. (page background is neutral-50) */
   --color-surface: #ffffff;
 }
@@ -26,16 +26,10 @@
   --color-neutral-700: #ced4df;
   --color-neutral-800: #e3e7ee;
   --color-neutral-900: #f1f3f7;
-  --color-brand-50: #1d2147;
-  --color-brand-100: #2a2f66;
-  --color-brand-500: #818cf8;
-  --color-brand-700: #a5b4fc;
-  --color-emerald-50: #0f2b22;
-  --color-emerald-700: #6ee7b7;
-  --color-amber-50: #2e2410;
-  --color-amber-700: #fcd34d;
-  --color-sky-50: #0c2436;
-  --color-sky-700: #7dd3fc;
+  --color-brand-50: #0f1d3d;
+  --color-brand-100: #172a5c;
+  --color-brand-500: #60a5fa;
+  --color-brand-700: #93c5fd;
   --color-red-50: #2f1618;
   --color-red-200: #6b2a2f;
   --color-red-600: #ef4444;
@@ -71,7 +65,7 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
 .auth-orb-b { animation: drift-b 20s ease-in-out infinite; }
 .auth-float { animation: float-y 6s ease-in-out infinite; }
 .auth-grid { background-image: linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%); }
-.gradient-text { background: linear-gradient(90deg, #fff, #c7d2fe, #a5f3fc, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s linear infinite; }
+.gradient-text { background: linear-gradient(90deg, #fff, #dbeafe, #bfdbfe, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s linear infinite; }
 .stagger > * { animation: pop-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.05s; } .stagger > *:nth-child(2) { animation-delay: 0.12s; }
 .stagger > *:nth-child(3) { animation-delay: 0.19s; } .stagger > *:nth-child(4) { animation-delay: 0.26s; }
@@ -116,11 +110,11 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
 .analyze-card:active { transform: translateY(-1px) scale(0.99); }
 .composer:focus-within { box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brand-500) 18%, transparent), 0 10px 30px -12px color-mix(in oklab, var(--color-brand-500) 45%, transparent); border-color: var(--color-brand-500); }
 @media (prefers-reduced-motion: reduce) { .orb-ring, .text-shimmer { animation: none !important; } }
-.gradient-text-brand { background: linear-gradient(90deg, var(--color-brand-500), #06b6d4, var(--color-brand-500)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 5s linear infinite; }
+.gradient-text-brand { background: linear-gradient(90deg, var(--color-brand-500), #60a5fa, var(--color-brand-500)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 5s linear infinite; }
 
 /* Brand wordmark */
 .brand-wordmark { font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.03em; }
-.brand-wordmark-lg { font-size: 1.875rem; line-height: 1; background: linear-gradient(90deg, #fff 0%, #fff 45%, #a5f3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 14px rgb(99 102 241 / 0.55)); }
+.brand-wordmark-lg { font-size: 1.875rem; line-height: 1; background: linear-gradient(90deg, #fff 0%, #fff 45%, #bfdbfe 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 14px rgb(37 99 235 / 0.55)); }
 
 /* Slim scrollbar for the chat composer */
 .thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 55%, transparent) transparent; }
