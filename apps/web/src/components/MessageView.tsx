@@ -60,7 +60,7 @@ function toBlocks(text: string): Block[] {
 function AnswerText({ text, citations }: { text: string; citations: CitationDto[] }) {
   const byId = new Map(citations.map((c) => [c.sourceId, c]));
   return (
-    <div className="space-y-3 text-[15px] leading-7">
+    <div className="space-y-4 text-[15px] leading-7">
       {toBlocks(text).map((b, i) =>
         b.kind === "p" ? (
           <p key={i}><Inline text={b.text} byId={byId} /></p>
@@ -68,13 +68,13 @@ function AnswerText({ text, citations }: { text: string; citations: CitationDto[
           (() => {
             const List = b.kind === "ul" ? "ul" : "ol"; // list-none: markers are drawn manually below
             return (
-              <List key={i} className="list-none space-y-2 pl-0">
+              <List key={i} className="list-none space-y-3 pl-0">
                 {b.items.map((it, j) => (
                   <li key={j} className="relative">
                     {/* marker hangs in the card padding so the text lines up with the paragraphs and Sources */}
                     {b.kind === "ul"
-                      ? <span className="absolute -left-3.5 top-[0.72rem] h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden />
-                      : <span className="absolute -left-5 w-4 text-right text-sm font-semibold text-brand-600" aria-hidden>{j + 1}.</span>}
+                      ? <span className="absolute -left-4 top-[0.72rem] h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden />
+                      : <span className="absolute -left-6 w-5 text-right text-sm font-semibold text-brand-600" aria-hidden>{j + 1}.</span>}
                     <Inline text={it} byId={byId} />
                   </li>
                 ))}
@@ -129,10 +129,10 @@ export function MessageView({ message }: { message: MessageDto }) {
   return (
     <div className="animate-fade-up flex gap-3">
       <AssistantAvatar />
-      <div className={clsx("min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border px-5 py-3 shadow-sm", notFound ? "border-neutral-300 bg-neutral-100" : "border-neutral-200 bg-surface")}>
+      <div className={clsx("min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border px-5 py-4 shadow-sm sm:px-8 sm:py-5", notFound ? "border-neutral-300 bg-neutral-100" : "border-neutral-200 bg-surface")}>
         <AnswerText text={message.content} citations={message.citations} />
         {message.citations.length > 0 && (
-          <div className="mt-3 border-t border-neutral-200 pt-3">
+          <div className="mt-5 border-t border-neutral-200 pt-4">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Sources</p>
             <div className="grid gap-2 sm:grid-cols-2" aria-label="Sources">
               {message.citations.map((c) => <CitationCard key={c.sourceId} c={c} />)}
