@@ -13,6 +13,25 @@ import { errorMessage } from "@/lib/api";
 
 type Values = z.input<typeof changePasswordBody>;
 
+const STRENGTH = [
+  { label: "Too short", bar: "bg-neutral-300", text: "text-neutral-500" },
+  { label: "Weak", bar: "bg-red-500", text: "text-red-600" },
+  { label: "Okay", bar: "bg-amber-500", text: "text-amber-600" },
+  { label: "Good", bar: "bg-lime-500", text: "text-lime-600" },
+  { label: "Strong", bar: "bg-emerald-500", text: "text-emerald-600" },
+] as const;
+
+/** Purely a UX hint (the server enforces the real rule): length first, then variety. */
+function scorePassword(p: string): 0 | 1 | 2 | 3 | 4 {
+  if (p.length === 0) return 0;
+  if (p.length < 10) return 0;
+  let s = 1;
+  if (p.length >= 14) s += 1;
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s += 1;
+  if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) s += 1;
+  return Math.min(s, 4) as 1 | 2 | 3 | 4;
+}
+
 export default function SettingsPage() {
   const me = useMe();
   const toast = useToast();
@@ -20,14 +39,15 @@ export default function SettingsPage() {
   const chats = useConversations();
   const change = useChangePassword();
   const { ask: signOut, dialog: signOutDialog } = useSignOut();
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(changePasswordBody), mode: "onTouched" });
+  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(changePasswordBody), mode: "onTouched" });
+  const strength = scorePassword(watch("newPassword") ?? "");
   const initial = me.data?.name.trim().charAt(0).toUpperCase() || "?";
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-5 lg:px-8">
       <PageHeader title="Account settings" description="Manage your profile and keep your account secure." />
-      <div className="stagger grid gap-5 lg:grid-cols-2 lg:items-start">
-        <div className="space-y-5">
+      <div className="stagger grid gap-5 lg:grid-cols-2 lg:items-stretch">
+        <div className="flex flex-col gap-5">
         <Card>
           <div className="relative z-10 p-5">
             <div className="flex flex-wrap items-center gap-5">
@@ -56,7 +76,7 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <Card className="flex flex-1 flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600"><LogOut className="h-4 w-4" aria-hidden /></span>
             <div><h2 className="text-sm font-semibold">Sign out</h2><p className="text-xs text-neutral-500">End your session on this device.</p></div>
@@ -66,7 +86,7 @@ export default function SettingsPage() {
         </div>
 
         <Card className="p-5">
-          <div className="mb-4 flex items-center gap-3">
+          <div className="mb-5 flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600"><KeyRound className="h-4 w-4" aria-hidden /></span>
             <div><h2 className="text-sm font-semibold">Change password</h2><p className="text-xs text-neutral-500">Changing it signs out your other devices.</p></div>
           </div>
@@ -79,7 +99,11 @@ export default function SettingsPage() {
             }))}
           >
             <Field label="Current password" type="password" autoComplete="current-password" error={errors.currentPassword?.message} {...register("currentPassword")} />
-            <Field label="New password" type="password" autoComplete="new-password" hint="Use 10 or more characters." error={errors.newPassword?.message} {...register("newPassword")} />
+            <Field label="New password" type="password" autoComplete="new-password" error={errors.newPassword?.message} {...register("newPassword")} />
+            <div aria-live="polite" className="-mt-1 space-y-1.5">
+              <div className="flex gap-1.5" aria-hidden>{[1, 2, 3, 4].map((n) => <span key={n} className={"h-1.5 flex-1 rounded-full transition-colors " + (strength >= n ? STRENGTH[strength].bar : "bg-neutral-200")} />)}</div>
+              <p className="text-xs text-neutral-500">Strength: <span className={"font-medium " + STRENGTH[strength].text}>{STRENGTH[strength].label}</span> · use a long passphrase with mixed characters</p>
+            </div>
             <div >
               {change.isError && <p role="alert" className="mb-3 text-sm text-red-600">{errorMessage(change.error)}</p>}
               <Button type="submit" loading={change.isPending}><ShieldCheck className="h-4 w-4" aria-hidden />Update password</Button>
