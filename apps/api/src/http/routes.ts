@@ -33,7 +33,7 @@ export function buildRoutes(c: Container): Router {
     });
   const authLimiter = limiter(15 * 60_000, 30);
   const chatLimiter = limiter(60_000, 20);
-  const uploadLimiter = limiter(60_000, 20);
+  const uploadLimiter = limiter(60_000, 120); // a 50-file bulk upload must fit in one minute
 
   const setSession = (res: Response, token: string) =>
     res.cookie(SESSION_COOKIE, token, {
