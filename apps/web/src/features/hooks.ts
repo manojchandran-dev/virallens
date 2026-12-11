@@ -130,7 +130,7 @@ export function useCreateConversation() {
     onSuccess: (c) => {
       // Show the new chat in the sidebar immediately; the refetch below reconciles with the server.
       qc.setQueryData<Paginated<ConversationDto>>(keys.conversations, (old) => (old ? { ...old, data: [c, ...old.data.filter((x) => x.id !== c.id)] } : old));
-      return qc.invalidateQueries({ queryKey: keys.conversations });
+      void qc.invalidateQueries({ queryKey: keys.conversations }); // background refresh; never block navigation on it
     },
   });
 }
@@ -150,8 +150,7 @@ export function useSendMessage(conversationId: string) {
     onSuccess: (r) => {
       // Put both messages into the cache right away so nothing flickers while the refetch runs.
       qc.setQueryData<ConversationDetailDto>(keys.conversation(conversationId), (old) => (old ? { ...old, messages: [...old.messages, r.userMessage, r.assistantMessage] } : old));
-      void qc.invalidateQueries({ queryKey: keys.conversation(conversationId) });
-      void qc.invalidateQueries({ queryKey: keys.conversations });
+      void qc.invalidateQueries({ queryKey: keys.conversations }); // title may have changed; the conversation itself is already updated above
     },
   });
 }

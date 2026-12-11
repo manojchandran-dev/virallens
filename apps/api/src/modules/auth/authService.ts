@@ -56,9 +56,27 @@ export class AuthService {
 
   async logout(token: string): Promise<void> {
     await this.db.system.session.deleteMany({ where: { tokenHash: sha256(token) } });
+    this.sessionCache.clear(); // after the delete, so a racing request cannot re-cache the revoked session
   }
 
+  /** Short-lived cache so a page load does not pay a database round trip for every request. Revocations (logout, password change) clear it. */
+  private readonly sessionCache = new Map<string, { user: AuthUser; until: number }>();
+  private static readonly SESSION_CACHE_MS = 15_000;
+
   async authenticate(token: string): Promise<AuthUser | null> {
+    const key = sha256(token);
+    const hit = this.sessionCache.get(key);
+    if (hit && hit.until > Date.now()) return hit.user;
+    this.sessionCache.delete(key);
+    const user = await this.lookupSession(token);
+    if (user) {
+      if (this.sessionCache.size > 5_000) this.sessionCache.clear();
+      this.sessionCache.set(key, { user, until: Date.now() + AuthService.SESSION_CACHE_MS });
+    }
+    return user;
+  }
+
+  private async lookupSession(token: string): Promise<AuthUser | null> {
     const session = await this.db.system.session.findUnique({
       where: { tokenHash: sha256(token) },
       include: { user: { select: { id: true, email: true, name: true, createdAt: true } } },
@@ -82,6 +100,7 @@ export class AuthService {
       this.db.system.user.update({ where: { id: userId }, data: { passwordHash } }),
       this.db.system.session.deleteMany({ where: { userId, NOT: { tokenHash: sha256(currentToken) } } }),
     ]);
+    this.sessionCache.clear();
   }
 
   private async createSession(userId: string): Promise<string> {

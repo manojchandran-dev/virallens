@@ -116,6 +116,11 @@ export class ConversationService {
    * transactions so no connection is held while waiting on third parties.
    */
   async ask(userId: string, conversationId: string, question: string): Promise<SendMessageResponse> {
+    // Start the (slow, external) query embedding right away, in parallel with the context lookup.
+    const chat = smallTalkReply(question);
+    const embeddingPromise = chat ? null : this.embedder.embedQuery(question);
+    embeddingPromise?.catch(() => undefined); // surfaced below; avoids an unhandled rejection if the context lookup fails first
+
     const ctx = await this.db.withTenant(userId, async (tx) => {
       const conv = await tx.conversation.findFirst({ where: { id: conversationId, userId }, include: { documents: true } });
       if (!conv) throw Errors.notFound("Conversation");
@@ -141,9 +146,8 @@ export class ConversationService {
     const firstTurn = ctx.history.length === 0;
     const titlePromise: Promise<string | null> = firstTurn && this.generator.suggestTitle ? this.generator.suggestTitle(question) : Promise.resolve(null);
 
-    // Greetings / acknowledgements need no retrieval and no model call.
-    const chat = smallTalkReply(question);
-    const queryEmbedding = chat ? null : await this.embedder.embedQuery(question); // external call stays outside the DB transaction
+    // Greetings / acknowledgements need no retrieval and no model call. The embedding call stays outside any DB transaction.
+    const queryEmbedding = embeddingPromise ? await embeddingPromise : null;
     const chunks = queryEmbedding
       ? await this.db.withTenant(userId, (tx) =>
           this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK, embeddingModel: this.embedder.model }),
