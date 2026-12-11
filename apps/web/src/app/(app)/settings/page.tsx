@@ -24,14 +24,15 @@ export default function SettingsPage() {
   const initial = me.data?.name.trim().charAt(0).toUpperCase() || "?";
 
   return (
-    <div className="mx-auto max-w-3xl p-6 lg:p-8">
+    <div className="mx-auto max-w-5xl px-6 py-5 lg:px-8">
       <PageHeader title="Account settings" description="Manage your profile and keep your account secure." />
-      <div className="stagger space-y-6">
+      <div className="stagger grid gap-5 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-5">
         <Card>
-          <div className="relative z-10 p-6">
+          <div className="relative z-10 p-5">
             <div className="flex flex-wrap items-center gap-5">
               <span className="relative shrink-0" aria-hidden>
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-700 text-3xl font-semibold text-white shadow-lg shadow-brand-500/30 ring-4 ring-brand-100">{initial}</span>
+                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-700 text-2xl font-semibold text-white shadow-lg shadow-brand-500/30 ring-4 ring-brand-100">{initial}</span>
                 <span className="absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full bg-emerald-500 ring-[3px] ring-[var(--color-surface)]" />
               </span>
               <div className="min-w-0 flex-1">
@@ -40,14 +41,14 @@ export default function SettingsPage() {
                 <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-600"><ShieldCheck className="h-3.5 w-3.5" aria-hidden />Private workspace · only you can see your data</span>
               </div>
             </div>
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+            <dl className="mt-5 grid grid-cols-3 gap-2.5">
               {[
                 { icon: CalendarDays, label: "Member since", value: me.data ? new Date(me.data.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "…", tone: "bg-emerald-500/15 text-emerald-600" },
                 { icon: FileText, label: "Documents", value: docs.data ? String(docs.data.pagination.total) : "…", tone: "bg-rose-500/15 text-rose-600" },
                 { icon: MessageSquare, label: "Chats", value: chats.data ? String(chats.data.data.length) : "…", tone: "bg-amber-500/15 text-amber-600" },
               ].map(({ icon: Icon, label, value, tone }) => (
-                <div key={label} className="flex items-center gap-3 rounded-xl bg-neutral-50 p-3">
-                  <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-lg " + tone}><Icon className="h-4 w-4" aria-hidden /></span>
+                <div key={label} className="flex flex-col gap-2 rounded-xl bg-neutral-50 p-3">
+                  <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg " + tone}><Icon className="h-4 w-4" aria-hidden /></span>
                   <div className="min-w-0"><dt className="text-xs text-neutral-500">{label}</dt><dd className="truncate text-sm font-semibold">{value}</dd></div>
                 </div>
               ))}
@@ -55,14 +56,23 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600"><LogOut className="h-4 w-4" aria-hidden /></span>
+            <div><h2 className="text-sm font-semibold">Sign out</h2><p className="text-xs text-neutral-500">End your session on this device.</p></div>
+          </div>
+          <Button variant="secondary" onClick={signOut}>Sign out</Button>
+        </Card>
+        </div>
+
+        <Card className="p-5">
           <div className="mb-4 flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600"><KeyRound className="h-4 w-4" aria-hidden /></span>
             <div><h2 className="text-sm font-semibold">Change password</h2><p className="text-xs text-neutral-500">Changing it signs out your other devices.</p></div>
           </div>
           <form
             noValidate
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid gap-4"
             onSubmit={handleSubmit((v) => change.mutate(v, {
               onSuccess: () => { reset(); toast.success("Password updated. Other sessions were signed out."); },
               onError: (e) => toast.error(errorMessage(e)),
@@ -70,20 +80,14 @@ export default function SettingsPage() {
           >
             <Field label="Current password" type="password" autoComplete="current-password" error={errors.currentPassword?.message} {...register("currentPassword")} />
             <Field label="New password" type="password" autoComplete="new-password" hint="Use 10 or more characters." error={errors.newPassword?.message} {...register("newPassword")} />
-            <div className="sm:col-span-2">
+            <div >
               {change.isError && <p role="alert" className="mb-3 text-sm text-red-600">{errorMessage(change.error)}</p>}
               <Button type="submit" loading={change.isPending}><ShieldCheck className="h-4 w-4" aria-hidden />Update password</Button>
             </div>
           </form>
         </Card>
 
-        <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600"><LogOut className="h-4 w-4" aria-hidden /></span>
-            <div><h2 className="text-sm font-semibold">Sign out</h2><p className="text-xs text-neutral-500">End your session on this device.</p></div>
-          </div>
-          <Button variant="secondary" onClick={signOut}>Sign out</Button>
-        </Card>
+
       </div>
       {signOutDialog}
     </div>
