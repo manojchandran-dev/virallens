@@ -7,29 +7,75 @@ import { fileUrl } from "@/lib/api";
 
 const open = (c: CitationDto) => window.open(fileUrl(c.documentId, c.versionNumber, c.page), "_blank", "noopener,noreferrer");
 
-/** Renders plain text only (never HTML), turning [S#] markers into clickable citation chips. */
+/** Inline pieces: **bold** and [S#] citation chips. Everything is rendered as React text nodes (never HTML). */
+function Inline({ text, byId }: { text: string; byId: Map<string, CitationDto> }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((seg, k) => {
+        const bold = /^\*\*([^*]+)\*\*$/.exec(seg)?.[1];
+        const parts = (bold ?? seg).split(/(\[S\d+\])/g).map((part, i) => {
+          const id = /^\[(S\d+)\]$/.exec(part)?.[1];
+          if (!id) return part;
+          const c = byId.get(id);
+          if (!c) return null;
+          return (
+            <button
+              key={i}
+              onClick={() => c.available && open(c)}
+              disabled={!c.available}
+              title={`${c.documentName}, page ${c.page}`}
+              className="mx-0.5 inline-flex h-4.5 min-w-4.5 -translate-y-0.5 items-center justify-center rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white disabled:opacity-50"
+            >
+              {id.slice(1)}
+            </button>
+          );
+        });
+        return bold ? <strong key={k} className="font-semibold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
+      })}
+    </>
+  );
+}
+
+type Block = { kind: "p"; text: string } | { kind: "ul" | "ol"; items: string[] };
+
+/** Tiny, safe formatter: paragraphs, "- " bullets and "1. " numbered lists. */
+function toBlocks(text: string): Block[] {
+  const blocks: Block[] = [];
+  // Models sometimes put bullets on one line ("... [S1]. - Next point"): split those too.
+  for (const raw of text.replace(/(?<=[.!?\]:;])[ \t]+(?=[-•][ \t]+\S)/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const bullet = /^[-*•]\s+(.*)$/.exec(line);
+    const num = /^\d+[.)]\s+(.*)$/.exec(line);
+    const kind = bullet ? "ul" : num ? "ol" : "p";
+    const body = (bullet ?? num)?.[1] ?? line;
+    const last = blocks.at(-1);
+    if (kind === "p") blocks.push({ kind: "p", text: body });
+    else if (last && last.kind === kind) last.items.push(body);
+    else blocks.push({ kind, items: [body] });
+  }
+  return blocks;
+}
+
 function AnswerText({ text, citations }: { text: string; citations: CitationDto[] }) {
   const byId = new Map(citations.map((c) => [c.sourceId, c]));
   return (
-    <p className="whitespace-pre-wrap text-[15px] leading-relaxed">
-      {text.split(/(\[S\d+\])/g).map((part, i) => {
-        const id = /^\[(S\d+)\]$/.exec(part)?.[1];
-        if (!id) return part;
-        const c = byId.get(id);
-        if (!c) return null;
-        return (
-          <button
-            key={i}
-            onClick={() => c.available && open(c)}
-            disabled={!c.available}
-            title={`${c.documentName}, page ${c.page}`}
-            className="mx-0.5 inline-flex h-4.5 min-w-4.5 -translate-y-0.5 items-center justify-center rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-600 hover:text-white disabled:opacity-50"
-          >
-            {id.slice(1)}
-          </button>
-        );
-      })}
-    </p>
+    <div className="space-y-3 text-[15px] leading-7">
+      {toBlocks(text).map((b, i) =>
+        b.kind === "p" ? (
+          <p key={i}><Inline text={b.text} byId={byId} /></p>
+        ) : (
+          (() => {
+            const List = b.kind === "ul" ? "ul" : "ol";
+            return (
+              <List key={i} className={clsx("space-y-2 pl-5", b.kind === "ul" ? "list-disc marker:text-brand-500" : "list-decimal marker:font-semibold marker:text-brand-600")}>
+                {b.items.map((it, j) => <li key={j} className="pl-1"><Inline text={it} byId={byId} /></li>)}
+              </List>
+            );
+          })()
+        ),
+      )}
+    </div>
   );
 }
 
