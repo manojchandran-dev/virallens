@@ -9,7 +9,8 @@ import { Logo } from "@/components/Logo";
 import { RecentChats } from "@/components/RecentChats";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSignOut } from "@/components/SignOut";
-import { Spinner } from "@/components/ui";
+import { ErrorState, Spinner } from "@/components/ui";
+import { ApiError, errorMessage } from "@/lib/api";
 import { useMe } from "@/features/hooks";
 
 const NAV = [
@@ -25,8 +26,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
 
   useEffect(() => {
-    if (me.isError) router.replace("/login");
-  }, [me.isError, router]);
+    // Only a real 401 means "signed out". If the API is merely unreachable, stay put and offer a retry.
+    if (me.isError && me.error instanceof ApiError && me.error.status === 401) router.replace("/login");
+  }, [me.isError, me.error, router]);
 
   // Close the mobile drawer after navigating, and on Escape.
   useEffect(() => { setDrawer(false); }, [pathname]);
@@ -38,6 +40,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [drawer]);
 
+  if (me.isError && !(me.error instanceof ApiError && me.error.status === 401)) {
+    return <div className="mx-auto max-w-md p-8"><ErrorState message={errorMessage(me.error)} onRetry={() => void me.refetch()} /></div>;
+  }
   if (me.isPending || me.isError) return <Spinner label="Loading your workspace" />;
   const initial = me.data.name.trim().charAt(0).toUpperCase() || "?";
 

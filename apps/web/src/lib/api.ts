@@ -12,13 +12,28 @@ export class ApiError extends Error {
   }
 }
 
+// Never leave the UI waiting forever on an unreachable or sleeping API. Answers and uploads legitimately take longer.
+const timeoutFor = (path: string, init: RequestInit): number =>
+  init.method === "POST" && (path.endsWith("/messages") || init.body instanceof FormData) ? 130_000 : 30_000;
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isForm = init.body instanceof FormData;
-  const res = await fetch(`/api/v1${path}`, {
-    credentials: "same-origin",
-    ...init,
-    headers: { ...(init.body && !isForm ? { "content-type": "application/json" } : {}), ...init.headers },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api/v1${path}`, {
+      credentials: "same-origin",
+      signal: AbortSignal.timeout(timeoutFor(path, init)),
+      ...init,
+      headers: { ...(init.body && !isForm ? { "content-type": "application/json" } : {}), ...init.headers },
+    });
+  } catch (e) {
+    const timedOut = e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError");
+    throw new ApiError(
+      0,
+      timedOut ? "TIMEOUT" : "NETWORK",
+      timedOut ? "The server is taking too long to respond. It may be waking up, so please try again in a minute." : "Can't reach the server. Check your connection and try again.",
+    );
+  }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   let json: unknown;
