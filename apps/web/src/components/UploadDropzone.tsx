@@ -1,16 +1,19 @@
 "use client";
 
 import clsx from "clsx";
-import { UploadCloud } from "lucide-react";
+import { FileUp, Loader2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
+import { useToast } from "@/components/Toast";
 import { useUploadDocument } from "@/features/hooks";
 import { errorMessage } from "@/lib/api";
 
 const MAX_MB = 25;
+const STEPS = ["Upload", "Process & index", "Chat with citations"];
 
 /** Used for new documents (no documentId) and for uploading a new version of an existing one. */
-export function UploadDropzone({ documentId, label }: { documentId?: string; label?: string }) {
+export function UploadDropzone({ documentId, label, compact }: { documentId?: string; label?: string; compact?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
+  const toast = useToast();
   const [drag, setDrag] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const upload = useUploadDocument(documentId);
@@ -20,7 +23,10 @@ export function UploadDropzone({ documentId, label }: { documentId?: string; lab
     if (!file) return;
     if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== "application/pdf")) return setLocalError("Only PDF files are supported.");
     if (file.size > MAX_MB * 1024 * 1024) return setLocalError(`File is larger than ${MAX_MB} MB.`);
-    upload.mutate(file);
+    upload.mutate(file, {
+      onSuccess: () => toast.success(documentId ? "New version uploaded. Processing has started." : "Uploaded. Processing has started."),
+      onError: (e) => toast.error(errorMessage(e)),
+    });
   };
 
   return (
@@ -29,19 +35,37 @@ export function UploadDropzone({ documentId, label }: { documentId?: string; lab
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); submit(e.dataTransfer.files[0]); }}
-        className={clsx("flex flex-col items-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors", drag ? "border-brand-500 bg-brand-50" : "border-neutral-300 bg-surface")}
+        className={clsx(
+          "group relative flex flex-col items-center overflow-hidden rounded-2xl border-2 border-dashed text-center transition-all duration-200",
+          compact ? "px-6 py-6" : "px-6 py-10",
+          drag ? "scale-[1.01] border-brand-500 bg-brand-50 shadow-lg shadow-brand-500/20" : "border-neutral-300 bg-surface hover:border-brand-500/70",
+        )}
       >
-        <UploadCloud className="mb-2 h-7 w-7 text-neutral-400" aria-hidden />
-        <p className="text-sm font-medium">{upload.isPending ? "Uploading…" : (label ?? "Drag a PDF here, or")}</p>
-        <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="mt-1 text-sm font-medium text-brand-700 hover:underline disabled:opacity-50">
-          browse files
-        </button>
-        <p className="mt-1 text-xs text-neutral-500">PDF only, up to {MAX_MB} MB</p>
+        <div className="pattern-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+        <span className={clsx("relative mb-3 flex items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-700 text-white shadow-lg shadow-brand-500/30 transition-transform duration-200 group-hover:scale-105", compact ? "h-11 w-11" : "h-14 w-14", !upload.isPending && "auth-float")}>
+          {upload.isPending ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden /> : drag ? <FileUp className="h-6 w-6" aria-hidden /> : <UploadCloud className="h-6 w-6" aria-hidden />}
+        </span>
+        <p className="relative text-base font-semibold">{upload.isPending ? "Uploading…" : drag ? "Drop to upload" : (label ?? "Drag & drop a PDF here")}</p>
+        <p className="relative mt-1 text-sm text-neutral-500">
+          or{" "}
+          <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="font-medium text-brand-700 hover:underline disabled:opacity-50">browse files</button>
+          {" "}· PDF only, up to {MAX_MB} MB
+        </p>
+        {!compact && (
+          <ol className="relative mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-neutral-500">
+            {STEPS.map((s, i) => (
+              <li key={s} className="flex items-center gap-2">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-50 text-[11px] font-semibold text-brand-700">{i + 1}</span>{s}
+                {i < STEPS.length - 1 && <span className="mx-1 text-neutral-300" aria-hidden>→</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+        {upload.isPending && <div className="absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-brand-100" aria-hidden><div className="auth-progress h-full w-1/3 bg-gradient-to-r from-brand-500 to-cyan-400" /></div>}
         <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" aria-label="Choose PDF file" onChange={(e) => { submit(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       <div aria-live="polite" className="mt-2 text-sm">
         {(localError || upload.isError) && <p role="alert" className="text-red-600">{localError ?? errorMessage(upload.error)}</p>}
-        {upload.isSuccess && <p className="text-emerald-700">Uploaded. Processing has started.</p>}
       </div>
     </div>
   );
