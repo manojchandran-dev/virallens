@@ -107,7 +107,7 @@ Retrieval joins `chunk.versionId = document.activeVersionId`. The switch of `act
 
 ## 8. RAG pipeline
 
-1. Auth → load conversation under RLS (ownership) → resolve selected documents (must be owned, READY with active version).
+1. Auth → load conversation under RLS (ownership) → resolve the search scope: pinned documents if any, otherwise all of the user's documents (always owned, READY with active version).
 2. Embed query (`input_type: "query"`, same model as ingestion; model name stored per chunk-version so a mismatch is detectable).
 3. **Retrieval module** (no Claude dependency): one SQL – vector top-K (cosine) + FTS top-K → Reciprocal Rank Fusion, filtered by `userId`, `documentId IN (...)`, `versionId = activeVersionId`, doc status READY. Returns `RetrievedChunk[]` with doc name/version/page.
 4. Relevance gate: if best vector similarity < threshold **and** no FTS hit → skip the LLM and return the canned "not found in your documents" response (cheap, deterministic, hallucination-proof).

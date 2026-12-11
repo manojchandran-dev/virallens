@@ -68,7 +68,8 @@ export class ConversationService {
         select: { id: true, title: true },
       });
       if (docs.length !== ids.length) throw Errors.badRequest("DOCUMENTS_NOT_AVAILABLE", "One or more documents do not exist or are not ready");
-      const title = body.title ?? (docs.length === 1 ? docs[0]!.title : `${docs[0]!.title} +${docs.length - 1} more`).slice(0, 120);
+      // No ids = scoped to all of the user's documents (resolved on every question, so later uploads are included).
+      const title = body.title ?? (docs.length === 0 ? "New chat" : docs.length === 1 ? docs[0]!.title : `${docs[0]!.title} +${docs.length - 1} more`).slice(0, 120);
       const conv = await tx.conversation.create({
         data: { userId, title, documents: { create: docs.map((d) => ({ documentId: d.id, userId })) } },
         include: { documents: true },
@@ -124,13 +125,16 @@ export class ConversationService {
         select: { role: true, content: true },
       });
       // Only documents that are still READY (not deleting/failed) may be searched.
+      // A conversation with no pinned documents searches all of the user's ready documents.
+      const pinned = conv.documents.map((d) => d.documentId);
       const available = await tx.document.findMany({
-        where: { id: { in: conv.documents.map((d) => d.documentId) }, userId, status: "READY", activeVersionId: { not: null } },
+        where: { ...(pinned.length > 0 ? { id: { in: pinned } } : {}), userId, status: "READY", activeVersionId: { not: null } },
         select: { id: true },
+        take: 500,
       });
       return { documentIds: available.map((d) => d.id), history: history.reverse() };
     });
-    if (ctx.documentIds.length === 0) throw Errors.conflict("NO_DOCUMENTS", "None of this conversation's documents are available (deleted or not ready)");
+    if (ctx.documentIds.length === 0) throw Errors.conflict("NO_DOCUMENTS", "No documents are available to search yet. Upload a PDF and wait until it is ready.");
 
     const queryEmbedding = await this.embedder.embedQuery(question);
     const chunks = await this.db.withTenant(userId, (tx) =>

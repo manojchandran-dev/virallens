@@ -90,7 +90,8 @@ export interface DocumentStatsDto {
 // ---------- Conversations ----------
 export const createConversationBody = z.object({
   title: z.string().trim().min(1).max(120).optional(),
-  documentIds: z.array(uuid).min(1).max(20),
+  /** Empty / omitted = search all of the user's ready documents (like ChatGPT/Claude); otherwise only these. */
+  documentIds: z.array(uuid).max(20).default([]),
 });
 export type CreateConversationBody = z.infer<typeof createConversationBody>;
 
@@ -124,6 +125,7 @@ export interface MessageDto {
 export interface ConversationDto {
   id: string;
   title: string;
+  /** Empty means the conversation searches all of the user's documents. */
   documentIds: string[];
   createdAt: string;
   updatedAt: string;
