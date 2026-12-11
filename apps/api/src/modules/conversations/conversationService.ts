@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { titleFromQuestion } from "./title.js";
 import type {
   CitationDto,
   ConversationDetailDto,
@@ -168,7 +169,7 @@ export class ConversationService {
       const firstTurn = ctx.history.length === 0;
       await tx.conversation.update({
         where: { id: conversationId },
-        data: { updatedAt: new Date(), ...(firstTurn ? { title: question.replace(/\s+/g, " ").slice(0, 60) } : {}) },
+        data: { updatedAt: new Date(), ...(firstTurn ? { title: titleFromQuestion(question) } : {}) },
       });
       return { userMessage: toMessageDto(user), assistantMessage: toMessageDto(assistant, answer.answerable) };
     });
