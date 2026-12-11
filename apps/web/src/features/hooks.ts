@@ -127,7 +127,11 @@ export function useCreateConversation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (documentIds: string[]) => (await api.post<{ data: ConversationDto }>("/conversations", { documentIds })).data,
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.conversations }),
+    onSuccess: (c) => {
+      // Show the new chat in the sidebar immediately; the refetch below reconciles with the server.
+      qc.setQueryData<Paginated<ConversationDto>>(keys.conversations, (old) => (old ? { ...old, data: [c, ...old.data.filter((x) => x.id !== c.id)] } : old));
+      return qc.invalidateQueries({ queryKey: keys.conversations });
+    },
   });
 }
 
@@ -143,7 +147,9 @@ export function useSendMessage(conversationId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (content: string) => (await api.post<{ data: SendMessageResponse }>(`/conversations/${conversationId}/messages`, { content })).data,
-    onSuccess: () => {
+    onSuccess: (r) => {
+      // Put both messages into the cache right away so nothing flickers while the refetch runs.
+      qc.setQueryData<ConversationDetailDto>(keys.conversation(conversationId), (old) => (old ? { ...old, messages: [...old.messages, r.userMessage, r.assistantMessage] } : old));
       void qc.invalidateQueries({ queryKey: keys.conversation(conversationId) });
       void qc.invalidateQueries({ queryKey: keys.conversations });
     },

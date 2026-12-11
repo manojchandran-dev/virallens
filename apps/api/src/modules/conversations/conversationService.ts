@@ -136,6 +136,10 @@ export class ConversationService {
     });
     if (ctx.documentIds.length === 0) throw Errors.conflict("NO_DOCUMENTS", "No documents are available to search yet. Upload a PDF and wait until it is ready.");
 
+    // First question: ask the model for a clean, spell-corrected title in parallel with retrieval (best effort).
+    const firstTurn = ctx.history.length === 0;
+    const titlePromise: Promise<string | null> = firstTurn && this.generator.suggestTitle ? this.generator.suggestTitle(question) : Promise.resolve(null);
+
     const queryEmbedding = await this.embedder.embedQuery(question);
     const chunks = await this.db.withTenant(userId, (tx) =>
       this.retrieval.retrieve(tx, { userId, documentIds: ctx.documentIds, queryText: question, queryEmbedding, topK: this.cfg.topK, embeddingModel: this.embedder.model }),
@@ -158,6 +162,7 @@ export class ConversationService {
       answer = finalizeAnswer(raw, sources);
     }
 
+    const title = cleanTitle(await titlePromise) ?? titleFromQuestion(question);
     return this.db.withTenant(userId, async (tx) => {
       const user = await tx.message.create({ data: { conversationId, userId, role: "USER", content: question } });
       const assistant = await tx.message.create({
@@ -170,10 +175,9 @@ export class ConversationService {
         },
       });
       // Like ChatGPT/Claude: the first question becomes the conversation title.
-      const firstTurn = ctx.history.length === 0;
       await tx.conversation.update({
         where: { id: conversationId },
-        data: { updatedAt: new Date(), ...(firstTurn ? { title: titleFromQuestion(question) } : {}) },
+        data: { updatedAt: new Date(), ...(firstTurn ? { title } : {}) },
       });
       return { userMessage: toMessageDto(user), assistantMessage: toMessageDto(assistant, answer.answerable) };
     });
@@ -190,4 +194,12 @@ function normalizeHistory(turns: Array<{ role: "user" | "assistant"; content: st
   }
   if (out.at(-1)?.role === "user") out.pop();
   return out;
+}
+
+/** Model titles are untrusted text: single line, no quotes, bounded length. */
+function cleanTitle(raw: string | null): string | null {
+  const t = (raw ?? "").split("\n")[0]!.replace(/["“”`*#]/g, "").replace(/[.!?:\s]+$/, "").trim();
+  if (t.length < 2) return null;
+  const cut = t.length > 60 ? `${t.slice(0, 59).trimEnd()}…` : t;
+  return cut.charAt(0).toUpperCase() + cut.slice(1);
 }

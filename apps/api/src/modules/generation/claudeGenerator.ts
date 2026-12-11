@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { Errors } from "../../shared/errors.js";
 import { SUBMIT_ANSWER_TOOL, SYSTEM_PROMPT, buildUserTurn } from "./prompt.js";
-import type { AnswerGenerator, GenerationInput, RawAnswer } from "./types.js";
+import { TITLE_INSTRUCTION, type AnswerGenerator, type GenerationInput, type RawAnswer } from "./types.js";
 
 const toolInput = z.object({
   answerable: z.boolean(),
@@ -19,6 +19,19 @@ export class ClaudeAnswerGenerator implements AnswerGenerator {
     private readonly maxTokens: number,
   ) {
     this.client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 2 });
+  }
+
+  async suggestTitle(question: string): Promise<string | null> {
+    try {
+      const r = await this.client.messages.create(
+        { model: this.model, max_tokens: 32, system: TITLE_INSTRUCTION, messages: [{ role: "user", content: question.slice(0, 500) }] },
+        { timeout: 8_000, maxRetries: 0 },
+      );
+      const t = r.content.find((b): b is Anthropic.TextBlock => b.type === "text");
+      return t?.text ?? null;
+    } catch {
+      return null;
+    }
   }
 
   async generate(input: GenerationInput): Promise<RawAnswer> {

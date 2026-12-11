@@ -13,3 +13,8 @@ export function takePendingQuestion(id: string): string | null {
     return q;
   } catch { return null; }
 }
+
+/** Read without consuming, so the page can render the question bubble before the send starts. */
+export function peekPendingQuestion(id: string): string | null {
+  try { return sessionStorage.getItem(key(id)); } catch { return null; }
+}

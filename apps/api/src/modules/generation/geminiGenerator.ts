@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Errors } from "../../shared/errors.js";
 import { SYSTEM_PROMPT, buildUserTurn } from "./prompt.js";
-import type { AnswerGenerator, GenerationInput, RawAnswer } from "./types.js";
+import { TITLE_INSTRUCTION, type AnswerGenerator, type GenerationInput, type RawAnswer } from "./types.js";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -34,6 +34,26 @@ export class GeminiAnswerGenerator implements AnswerGenerator {
     private readonly maxTokens: number,
     private readonly fetchFn: typeof fetch = fetch,
   ) {}
+
+  async suggestTitle(question: string): Promise<string | null> {
+    try {
+      const res = await this.fetchFn(`${BASE}/models/${this.model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: TITLE_INSTRUCTION }] },
+          contents: [{ role: "user", parts: [{ text: question.slice(0, 500) }] }],
+          generationConfig: { maxOutputTokens: 32, temperature: 0 },
+        }),
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as GenerateResponse;
+      return json.candidates?.[0]?.content?.parts?.map((x) => x.text ?? "").join("") ?? null;
+    } catch {
+      return null;
+    }
+  }
 
   async generate(input: GenerationInput): Promise<RawAnswer> {
     const contents = [

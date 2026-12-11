@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ChatComposer } from "@/components/chat/ChatComposer";
+import { Thinking, UserBubble } from "@/components/chat/Thinking";
 import { EmptyChat } from "@/components/chat/EmptyChat";
 import { Button, EmptyState, ErrorState, Skeleton } from "@/components/ui";
 import { useCreateConversation, useDocuments } from "@/features/hooks";
@@ -19,13 +20,16 @@ function NewChat() {
   const create = useCreateConversation();
   const [selected, setSelected] = useState<string[]>(preselected ? [preselected] : []); // [] = all documents
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState<string | null>(null);
 
   const ready = docs.data?.data ?? [];
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const scopeLabel = selected.length === 0 ? `All documents (${ready.length})` : `${selected.length} selected`;
 
   const start = async (question: string) => {
-    const c = await create.mutateAsync(selected);
+    setAsked(question);
+    let c;
+    try { c = await create.mutateAsync(selected); } catch (e) { setAsked(null); throw e; }
     setPendingQuestion(c.id, question);
     router.push(`/chat/${c.id}`);
   };
@@ -44,7 +48,7 @@ function NewChat() {
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto p-5 lg:px-8">
         <div className="mx-auto w-full max-w-4xl">
-          <EmptyChat onPick={(p) => void start(p).catch(() => undefined)} disabled={create.isPending} />
+          {asked ? <div className="space-y-5"><UserBubble text={asked} /><Thinking /></div> : <EmptyChat onPick={(p) => void start(p).catch(() => undefined)} disabled={create.isPending} />}
         </div>
       </div>
 
