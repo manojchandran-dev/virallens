@@ -30,7 +30,7 @@ function Inline({ text, byId }: { text: string; byId: Map<string, CitationDto> }
             </button>
           );
         });
-        return bold ? <strong key={k} className="box-decoration-clone rounded-md bg-brand-100/70 px-1 py-0.5 font-bold text-brand-700">{parts}</strong> : <span key={k}>{parts}</span>;
+        return bold ? <strong key={k} className="font-bold text-neutral-900">{parts}</strong> : <span key={k}>{parts}</span>;
       })}
     </>
   );
