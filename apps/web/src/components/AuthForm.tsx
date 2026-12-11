@@ -125,7 +125,7 @@ export function LoginForm() {
     login.mutateAsync(values).then(
       (user) => {
         toast.success(`Welcome back, ${user.name.split(" ")[0]}!`);
-        router.replace("/dashboard");
+        router.replace("/documents");
       },
       (err: unknown) => {
         if (err instanceof ApiError && err.code === "INVALID_CREDENTIALS") {
@@ -161,7 +161,7 @@ export function RegisterForm() {
     signup.mutateAsync(values).then(
       (user) => {
         toast.success(`Account created. Welcome, ${user.name.split(" ")[0]}!`);
-        router.replace("/dashboard");
+        router.replace("/documents");
       },
       (err: unknown) => {
         if (err instanceof ApiError && err.code === "EMAIL_TAKEN") {
