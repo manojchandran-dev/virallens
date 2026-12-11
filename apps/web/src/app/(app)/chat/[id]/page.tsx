@@ -45,7 +45,7 @@ export default function ChatPage() {
         <p className="text-xs text-neutral-500">{scope} · answers cite their sources</p>
       </header>
 
-      <div className="flex-1 space-y-5 overflow-y-auto p-5 lg:px-8" aria-live="polite"><div className="mx-auto w-full max-w-4xl space-y-5">
+      <div className="flex-1 space-y-5 overflow-y-auto p-5 [scrollbar-gutter:stable_both-edges] lg:px-8" aria-live="polite"><div className="mx-auto w-full max-w-4xl space-y-5">
         {messages.length === 0 && !waiting && !send.isSuccess && !send.isError && <EmptyChat onPick={(p) => send.mutate(p)} />}
         {messages.map((m) => <div key={m.id} className={m.role === "USER" ? "msg-user" : "msg-ai"}><MessageView message={m} /></div>)}
         {waiting && (

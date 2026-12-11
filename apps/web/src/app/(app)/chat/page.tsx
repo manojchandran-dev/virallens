@@ -52,7 +52,7 @@ function NewChat() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-3xl px-4">
+      <div className="mx-auto w-full max-w-4xl px-5 lg:px-8">
         {open && (
           <div className="animate-fade-up mb-2 max-h-56 overflow-y-auto rounded-2xl border border-neutral-200 bg-surface p-2 shadow-lg">
             <button onClick={() => setSelected([])} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-neutral-100 " + (selected.length === 0 ? "text-brand-700" : "")}>

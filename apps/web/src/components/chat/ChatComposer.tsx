@@ -39,8 +39,8 @@ export function ChatComposer({ onSend, busy, disabled, placeholder = "Ask a ques
   });
 
   return (
-    <form onSubmit={onSubmit} className="bg-gradient-to-t from-surface via-surface to-transparent px-4 pb-4 pt-2">
-      <div className="composer mx-auto flex max-w-3xl items-end gap-2 rounded-3xl border border-neutral-300 bg-surface p-2 shadow-md transition-all">
+    <form onSubmit={onSubmit} className="bg-gradient-to-t from-surface via-surface to-transparent px-[calc(1.25rem+10px)] pb-4 pt-2 lg:px-[calc(2rem+10px)]">
+      <div className="composer mx-auto flex max-w-4xl items-end gap-2 rounded-3xl border border-neutral-300 bg-surface p-2 shadow-md transition-all">
         <textarea
           {...field}
           ref={(el) => { field.ref(el); box.current = el; }}
@@ -54,7 +54,7 @@ export function ChatComposer({ onSend, busy, disabled, placeholder = "Ask a ques
         />
         <Button type="submit" disabled={!isValid || busy || disabled} aria-label="Send" className="h-11 w-11 rounded-xl px-0"><SendHorizonal className="h-4 w-4" /></Button>
       </div>
-      <p className="mx-auto mt-2 hidden max-w-3xl text-center text-[11px] text-neutral-500 sm:block">Press Enter to send · Shift+Enter for a new line · Answers are limited to your documents</p>
+      <p className="mx-auto mt-2 hidden max-w-4xl text-center text-[11px] text-neutral-500 sm:block">Press Enter to send · Shift+Enter for a new line · Answers are limited to your documents</p>
     </form>
   );
 }
