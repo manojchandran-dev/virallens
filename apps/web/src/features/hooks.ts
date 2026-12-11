@@ -50,7 +50,11 @@ export function useLogout() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: () => api.post("/auth/logout"), onSuccess: () => qc.clear() });
 }
-export const useChangePassword = () => useMutation({ mutationFn: (b: ChangePasswordBody) => api.post("/auth/change-password", b) });
+export function useChangePassword() {
+  const qc = useQueryClient();
+  // The server revokes every session (this one too), so drop all cached private data.
+  return useMutation({ mutationFn: (b: ChangePasswordBody) => api.post("/auth/change-password", b), onSuccess: () => qc.clear() });
+}
 
 // ---------- documents
 export function useDocuments(params: { page: number; pageSize: number; search?: string; status?: string }) {

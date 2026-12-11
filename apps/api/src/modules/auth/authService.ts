@@ -89,8 +89,8 @@ export class AuthService {
     return session.user;
   }
 
-  /** Changes password and revokes every other session of the user. */
-  async changePassword(userId: string, currentToken: string, current: string, next: string): Promise<void> {
+  /** Changes the password and revokes ALL of the user's sessions, including the current one: the user signs in again. */
+  async changePassword(userId: string, current: string, next: string): Promise<void> {
     const user = await this.db.system.user.findUnique({ where: { id: userId } });
     if (!user || !(await argon2.verify(user.passwordHash, current).catch(() => false))) {
       throw new AppError(400, "INVALID_CURRENT_PASSWORD", "Current password is incorrect");
@@ -98,7 +98,7 @@ export class AuthService {
     const passwordHash = await argon2.hash(next, ARGON_OPTS);
     await this.db.system.$transaction([
       this.db.system.user.update({ where: { id: userId }, data: { passwordHash } }),
-      this.db.system.session.deleteMany({ where: { userId, NOT: { tokenHash: sha256(currentToken) } } }),
+      this.db.system.session.deleteMany({ where: { userId } }),
     ]);
     this.sessionCache.clear();
   }

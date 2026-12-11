@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { changePasswordBody } from "@virallens/contracts";
 import { CalendarDays, FileText, KeyRound, LogOut, MessageSquare, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -33,6 +34,7 @@ function scorePassword(p: string): 0 | 1 | 2 | 3 | 4 {
 }
 
 export default function SettingsPage() {
+  const router = useRouter();
   const me = useMe();
   const toast = useToast();
   const docs = useDocuments({ page: 1, pageSize: 1 });
@@ -89,13 +91,13 @@ export default function SettingsPage() {
         <Card className="p-5">
           <div className="mb-5 flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500/15 text-brand-700"><KeyRound className="h-4 w-4" aria-hidden /></span>
-            <div><h2 className="text-sm font-semibold">Change password</h2><p className="text-xs text-neutral-500">Changing it signs out your other devices.</p></div>
+            <div><h2 className="text-sm font-semibold">Change password</h2><p className="text-xs text-neutral-500">Changing it signs you out everywhere, including this device.</p></div>
           </div>
           <form
             noValidate
             className="grid gap-4"
             onSubmit={handleSubmit((v) => change.mutate(v, {
-              onSuccess: () => { reset(); toast.success("Password updated. Other sessions were signed out."); },
+              onSuccess: () => { reset(); toast.success("Password updated. Please sign in again with your new password."); router.replace("/login"); },
               onError: (e) => toast.error(errorMessage(e)),
             }))}
           >

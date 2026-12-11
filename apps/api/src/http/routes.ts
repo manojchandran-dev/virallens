@@ -70,8 +70,8 @@ export function buildRoutes(c: Container): Router {
   });
   r.post("/auth/change-password", auth, authLimiter, asyncHandler(async (req, res) => {
     const body = parse(changePasswordBody, req.body);
-    await c.auth.changePassword(userId(req), req.sessionToken!, body.currentPassword, body.newPassword);
-    res.status(204).end();
+    await c.auth.changePassword(userId(req), body.currentPassword, body.newPassword);
+    res.clearCookie(SESSION_COOKIE, { path: "/" }).status(204).end(); // every session is revoked, this one included
   }));
 
   // ---- documents
