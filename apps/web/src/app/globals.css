@@ -117,12 +117,13 @@ body { @apply bg-neutral-50 text-neutral-900 antialiased transition-colors durat
 .brand-wordmark-lg { font-size: 1.875rem; line-height: 1; background: linear-gradient(90deg, #fff 0%, #fff 45%, #bfdbfe 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 14px rgb(37 99 235 / 0.55)); }
 
 /* Slim scrollbar for the chat composer */
-.thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 55%, transparent) transparent; }
+@supports not selector(::-webkit-scrollbar) { .thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 55%, transparent) transparent; } }
 .thin-scroll::-webkit-scrollbar { width: 6px; }
 .thin-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-neutral-500) 55%, transparent); border-radius: 9999px; }
 
 /* Slim, themed scrollbars everywhere */
-html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 45%, transparent) transparent; }
+/* Firefox only: Chrome ignores the ::-webkit-scrollbar rules below whenever scrollbar-width is set */
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-neutral-500) 45%, transparent) transparent; } }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-neutral-500) 45%, transparent); border-radius: 9999px; border: 3px solid transparent; background-clip: content-box; }

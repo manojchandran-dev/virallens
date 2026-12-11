@@ -31,7 +31,15 @@ export const requestId: RequestHandler = (req, res, next) => {
 };
 
 /** Parses with Zod; throws a 400 VALIDATION_ERROR on failure. */
+/** PostgreSQL text cannot hold NUL (U+0000); it would surface as a 500 deep in a query, so refuse it at the edge. */
+function hasNul(v: unknown, depth = 0): boolean {
+  if (typeof v === "string") return v.includes("\u0000");
+  if (depth > 6 || v === null || typeof v !== "object") return false;
+  return Object.values(v as Record<string, unknown>).some((x) => hasNul(x, depth + 1));
+}
+
 export function parse<T>(schema: ZodType<T>, data: unknown): T {
+  if (hasNul(data)) throw Errors.badRequest("VALIDATION_ERROR", "Request contains invalid characters");
   const result = schema.safeParse(data);
   if (!result.success) {
     throw Errors.badRequest(
